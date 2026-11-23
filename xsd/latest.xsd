@@ -40,8 +40,8 @@
   <xs:element name="Includes">
     <xs:complexType>
       <xs:choice>
-        <xs:element maxOccurs="unbounded" ref="Path"/>
         <xs:element maxOccurs="unbounded" ref="Catalog"/>
+        <xs:element maxOccurs="unbounded" ref="Path"/>
       </xs:choice>
       <xs:attribute name="id"/>
     </xs:complexType>
@@ -758,19 +758,17 @@
       <xs:sequence>
         <xs:element minOccurs="0" ref="OrderArray"/>
         <xs:sequence minOccurs="0">
+          <xs:element ref="Name"/>
+          <xs:element ref="SharedFlags"/>
+        </xs:sequence>
+        <xs:sequence minOccurs="0">
           <xs:element ref="AbilSetId"/>
           <xs:element ref="Launch"/>
         </xs:sequence>
-        <xs:choice minOccurs="0">
-          <xs:sequence>
-            <xs:element maxOccurs="unbounded" ref="Flags"/>
-            <xs:element ref="Leash"/>
-          </xs:sequence>
-          <xs:sequence>
-            <xs:element ref="Name"/>
-            <xs:element ref="SharedFlags"/>
-          </xs:sequence>
-        </xs:choice>
+        <xs:sequence minOccurs="0">
+          <xs:element maxOccurs="unbounded" ref="Flags"/>
+          <xs:element ref="Leash"/>
+        </xs:sequence>
         <xs:element minOccurs="0" ref="InfoArray"/>
         <xs:element minOccurs="0" ref="Alert"/>
         <xs:choice minOccurs="0" maxOccurs="unbounded">
@@ -1225,16 +1223,18 @@
   <xs:element name="CAbilMove">
     <xs:complexType>
       <xs:sequence>
-        <xs:sequence minOccurs="0">
-          <xs:element ref="FleeRange"/>
-          <xs:element ref="FleeTime"/>
-          <xs:element ref="MinPatrolDistance"/>
-        </xs:sequence>
-        <xs:element minOccurs="0" ref="AbilSetId"/>
         <xs:element minOccurs="0" ref="Name"/>
         <xs:element minOccurs="0" maxOccurs="unbounded" ref="OrderArray"/>
         <xs:element minOccurs="0" maxOccurs="unbounded" ref="CmdButtonArray"/>
-        <xs:element minOccurs="0" ref="SharedFlags"/>
+        <xs:choice minOccurs="0">
+          <xs:element ref="SharedFlags"/>
+          <xs:sequence>
+            <xs:element ref="FleeRange"/>
+            <xs:element ref="FleeTime"/>
+            <xs:element ref="MinPatrolDistance"/>
+          </xs:sequence>
+        </xs:choice>
+        <xs:element minOccurs="0" ref="AbilSetId"/>
         <xs:sequence minOccurs="0">
           <xs:element ref="MoveFilters"/>
           <xs:element maxOccurs="unbounded" ref="Flags"/>
@@ -1287,9 +1287,11 @@
           <xs:element ref="QueueSize"/>
         </xs:choice>
         <xs:element minOccurs="0" maxOccurs="unbounded" ref="Flags"/>
-        <xs:element minOccurs="0" maxOccurs="unbounded" ref="CmdButtonArray"/>
         <xs:element minOccurs="0" ref="SharedFlags"/>
-        <xs:element minOccurs="0" ref="OrderArray"/>
+        <xs:choice>
+          <xs:element ref="OrderArray"/>
+          <xs:element maxOccurs="unbounded" ref="CmdButtonArray"/>
+        </xs:choice>
       </xs:sequence>
       <xs:attribute name="default" type="xs:integer"/>
       <xs:attribute name="id" type="xs:NCName"/>
@@ -1344,25 +1346,19 @@
   <xs:element name="CAbilRevive">
     <xs:complexType>
       <xs:sequence>
-        <xs:choice minOccurs="0">
-          <xs:element ref="SharedFlags"/>
-          <xs:sequence>
-            <xs:element maxOccurs="unbounded" ref="CmdButtonArray"/>
-            <xs:element ref="Alert"/>
-            <xs:element ref="ErrorAlert"/>
-            <xs:element ref="Activity"/>
-            <xs:element ref="Flags"/>
-            <xs:element ref="NameOverride"/>
-          </xs:sequence>
-        </xs:choice>
-        <xs:choice>
-          <xs:element ref="SelfReviveCmd"/>
-          <xs:element minOccurs="0" maxOccurs="unbounded" ref="ValidatorArray"/>
-        </xs:choice>
-        <xs:choice minOccurs="0">
-          <xs:element ref="ReplaceFilters"/>
-          <xs:element ref="TargetType"/>
-        </xs:choice>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="ValidatorArray"/>
+        <xs:sequence minOccurs="0">
+          <xs:element maxOccurs="unbounded" ref="CmdButtonArray"/>
+          <xs:element ref="Alert"/>
+          <xs:element ref="ErrorAlert"/>
+          <xs:element ref="Activity"/>
+          <xs:element ref="Flags"/>
+          <xs:element ref="NameOverride"/>
+        </xs:sequence>
+        <xs:element minOccurs="0" ref="ReplaceFilters"/>
+        <xs:element minOccurs="0" ref="SharedFlags"/>
+        <xs:element minOccurs="0" ref="SelfReviveCmd"/>
+        <xs:element minOccurs="0" ref="TargetType"/>
       </xs:sequence>
       <xs:attribute name="default" use="required" type="xs:integer"/>
       <xs:attribute name="id" type="xs:NCName"/>
@@ -1374,14 +1370,14 @@
       <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="SelfReviveCmd">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
   <xs:element name="ReplaceFilters">
     <xs:complexType>
       <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="SelfReviveCmd">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="TargetType">
@@ -1406,7 +1402,6 @@
   <xs:element name="CAbilTransport">
     <xs:complexType>
       <xs:sequence>
-        <xs:element minOccurs="0" ref="OrderArray"/>
         <xs:choice minOccurs="0" maxOccurs="unbounded">
           <xs:element ref="Alignment"/>
           <xs:element ref="CmdButtonArray"/>
@@ -1426,13 +1421,14 @@
           <xs:element ref="UnloadPeriod"/>
         </xs:choice>
         <xs:choice minOccurs="0">
-          <xs:sequence>
-            <xs:element ref="AbilSetId"/>
-            <xs:element ref="LoadCargoBehavior"/>
-          </xs:sequence>
+          <xs:element ref="OrderArray"/>
           <xs:sequence>
             <xs:element ref="TargetSorts"/>
             <xs:element ref="ErrorAlert"/>
+          </xs:sequence>
+          <xs:sequence>
+            <xs:element ref="AbilSetId"/>
+            <xs:element ref="LoadCargoBehavior"/>
           </xs:sequence>
         </xs:choice>
       </xs:sequence>
@@ -2214,9 +2210,11 @@
   <xs:element name="CActorArc">
     <xs:complexType>
       <xs:sequence>
-        <xs:element minOccurs="0" ref="VisibilityShape"/>
         <xs:element minOccurs="0" ref="AngleAnimProps"/>
-        <xs:element minOccurs="0" ref="Inherits"/>
+        <xs:choice minOccurs="0">
+          <xs:element ref="Inherits"/>
+          <xs:element ref="VisibilityShape"/>
+        </xs:choice>
         <xs:choice minOccurs="0" maxOccurs="unbounded">
           <xs:element ref="Aliases"/>
           <xs:element ref="Angle"/>
@@ -2401,11 +2399,11 @@
     <xs:complexType>
       <xs:sequence>
         <xs:choice>
-          <xs:element minOccurs="0" maxOccurs="unbounded" ref="Filter"/>
           <xs:sequence>
             <xs:element ref="Inherits"/>
             <xs:element ref="VisibilityShape"/>
           </xs:sequence>
+          <xs:element minOccurs="0" maxOccurs="unbounded" ref="Filter"/>
         </xs:choice>
         <xs:element ref="Host"/>
         <xs:element ref="Texture"/>
@@ -2479,6 +2477,7 @@
   <xs:element name="CActorDoodad">
     <xs:complexType>
       <xs:sequence>
+        <xs:element minOccurs="0" ref="AcceptedHostedPropTransfers"/>
         <xs:choice minOccurs="0" maxOccurs="unbounded">
           <xs:element ref="Aliases"/>
           <xs:element ref="CreepHeightClass"/>
@@ -2515,10 +2514,7 @@
           <xs:element ref="IgnoreDurationOnLow"/>
           <xs:element ref="ShadowWhenTransparent"/>
         </xs:choice>
-        <xs:choice minOccurs="0">
-          <xs:element ref="AcceptedHostedPropTransfers"/>
-          <xs:element ref="Scale"/>
-        </xs:choice>
+        <xs:element minOccurs="0" ref="Scale"/>
       </xs:sequence>
       <xs:attribute name="default" type="xs:integer"/>
       <xs:attribute name="id" type="xs:NCName"/>
@@ -2949,9 +2945,11 @@
     <xs:complexType>
       <xs:sequence>
         <xs:element minOccurs="0" ref="Supporter"/>
-        <xs:element minOccurs="0" maxOccurs="unbounded" ref="Remove"/>
         <xs:element minOccurs="0" maxOccurs="unbounded" ref="On"/>
-        <xs:element minOccurs="0" ref="HostTarget"/>
+        <xs:choice>
+          <xs:element ref="HostTarget"/>
+          <xs:element minOccurs="0" maxOccurs="unbounded" ref="Remove"/>
+        </xs:choice>
         <xs:choice minOccurs="0" maxOccurs="unbounded">
           <xs:element ref="Type"/>
           <xs:element ref="Types"/>
@@ -3229,6 +3227,7 @@
   <xs:element name="CActorPortrait">
     <xs:complexType>
       <xs:sequence>
+        <xs:element minOccurs="0" ref="Model"/>
         <xs:choice minOccurs="0">
           <xs:element ref="AnimBrackets"/>
           <xs:element ref="FogVisibility"/>
@@ -3239,7 +3238,6 @@
         </xs:choice>
         <xs:element minOccurs="0" maxOccurs="unbounded" ref="On"/>
         <xs:choice minOccurs="0">
-          <xs:element ref="Model"/>
           <xs:element ref="ModelFlags"/>
           <xs:element ref="Preload"/>
         </xs:choice>
@@ -3501,11 +3499,13 @@
   <xs:element name="CActorRegionArc">
     <xs:complexType>
       <xs:sequence>
-        <xs:element minOccurs="0" maxOccurs="unbounded" ref="Remove"/>
         <xs:element minOccurs="0" maxOccurs="unbounded" ref="Aliases"/>
         <xs:element minOccurs="0" ref="Flags"/>
         <xs:element minOccurs="0" maxOccurs="unbounded" ref="On"/>
-        <xs:element minOccurs="0" ref="Host"/>
+        <xs:choice>
+          <xs:element ref="Host"/>
+          <xs:element minOccurs="0" maxOccurs="unbounded" ref="Remove"/>
+        </xs:choice>
         <xs:choice maxOccurs="unbounded">
           <xs:element ref="Angle"/>
           <xs:element ref="HostSiteOps"/>
@@ -3906,16 +3906,14 @@
   <xs:element name="CActorSimple">
     <xs:complexType>
       <xs:sequence>
+        <xs:element minOccurs="0" ref="Terms"/>
         <xs:choice>
           <xs:element minOccurs="0" maxOccurs="unbounded" ref="Remove"/>
           <xs:element minOccurs="0" maxOccurs="unbounded" ref="Inherits"/>
         </xs:choice>
-        <xs:choice>
-          <xs:element ref="Terms"/>
-          <xs:choice minOccurs="0" maxOccurs="unbounded">
-            <xs:element ref="On"/>
-            <xs:element ref="Supporter"/>
-          </xs:choice>
+        <xs:choice minOccurs="0" maxOccurs="unbounded">
+          <xs:element ref="On"/>
+          <xs:element ref="Supporter"/>
         </xs:choice>
         <xs:element minOccurs="0" ref="Aliases"/>
       </xs:sequence>
@@ -3930,12 +3928,14 @@
   <xs:element name="CActorSite">
     <xs:complexType>
       <xs:sequence>
-        <xs:element minOccurs="0" ref="Aliases"/>
+        <xs:choice minOccurs="0">
+          <xs:element ref="Aliases"/>
+          <xs:element ref="Sharing"/>
+        </xs:choice>
         <xs:sequence minOccurs="0">
           <xs:element ref="AddToProximitySystem"/>
           <xs:element maxOccurs="unbounded" ref="Inherits"/>
         </xs:sequence>
-        <xs:element minOccurs="0" ref="Sharing"/>
         <xs:choice minOccurs="0" maxOccurs="unbounded">
           <xs:element ref="Host"/>
           <xs:element ref="HostSiteOps"/>
@@ -4429,26 +4429,28 @@
   <xs:element name="CActorSiteOpIncoming">
     <xs:complexType>
       <xs:sequence>
-        <xs:element minOccurs="0" ref="PullBack"/>
         <xs:sequence minOccurs="0">
           <xs:element ref="HostImpact"/>
           <xs:element ref="HostIncoming"/>
         </xs:sequence>
         <xs:element minOccurs="0" ref="Type"/>
-        <xs:element minOccurs="0" ref="FreezePositionAtImpact"/>
+        <xs:choice>
+          <xs:element ref="FreezePositionAtImpact"/>
+          <xs:element ref="PullBack"/>
+        </xs:choice>
       </xs:sequence>
       <xs:attribute name="id" use="required" type="xs:NCName"/>
       <xs:attribute name="parent" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="PullBack">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:decimal"/>
-    </xs:complexType>
-  </xs:element>
   <xs:element name="FreezePositionAtImpact">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="PullBack">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="CActorSiteOpLocalOffset">
@@ -4544,9 +4546,11 @@
   <xs:element name="CActorSiteOpRandomPointInCircle">
     <xs:complexType>
       <xs:sequence>
-        <xs:element minOccurs="0" ref="Variance"/>
         <xs:element minOccurs="0" ref="Radius"/>
-        <xs:element minOccurs="0" ref="RestrictToCircumference"/>
+        <xs:choice minOccurs="0">
+          <xs:element ref="Variance"/>
+          <xs:element ref="RestrictToCircumference"/>
+        </xs:choice>
       </xs:sequence>
       <xs:attribute name="default" type="xs:integer"/>
       <xs:attribute name="id" type="xs:NCName"/>
@@ -4644,18 +4648,24 @@
   <xs:element name="CActorSiteOpRotator">
     <xs:complexType>
       <xs:sequence>
+        <xs:element minOccurs="0" ref="Type"/>
         <xs:element ref="Rate"/>
-        <xs:sequence minOccurs="0">
-          <xs:element ref="LocalAxis"/>
-          <xs:element maxOccurs="unbounded" ref="Inherits"/>
-        </xs:sequence>
+        <xs:element minOccurs="0" ref="InitialAngle"/>
+        <xs:element minOccurs="0" ref="LocalAxis"/>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="Inherits"/>
       </xs:sequence>
       <xs:attribute name="id" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="InitialAngle">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="LocalAxis">
     <xs:complexType>
-      <xs:attribute name="Z" use="required" type="xs:decimal"/>
+      <xs:attribute name="Z" type="xs:decimal"/>
+      <xs:attribute name="value"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="CActorSiteOpSelectionOffset">
@@ -4882,9 +4892,11 @@
   <xs:element name="CActorSquib">
     <xs:complexType>
       <xs:sequence>
-        <xs:element minOccurs="0" ref="HarnessModel"/>
         <xs:element minOccurs="0" maxOccurs="unbounded" ref="On"/>
-        <xs:element minOccurs="0" ref="Host"/>
+        <xs:choice minOccurs="0">
+          <xs:element ref="Host"/>
+          <xs:element ref="HarnessModel"/>
+        </xs:choice>
         <xs:choice minOccurs="0" maxOccurs="unbounded">
           <xs:element ref="HarnessSound"/>
           <xs:element ref="Map"/>
@@ -4971,14 +4983,16 @@
   <xs:element name="CActorTerrainDeformer">
     <xs:complexType>
       <xs:sequence>
-        <xs:element minOccurs="0" ref="Host"/>
         <xs:sequence minOccurs="0">
           <xs:element ref="Aliases"/>
           <xs:element ref="InfluenceRange"/>
         </xs:sequence>
         <xs:element minOccurs="0" ref="BlendTime"/>
         <xs:element minOccurs="0" maxOccurs="unbounded" ref="TerrainDeformerFlags"/>
-        <xs:element minOccurs="0" ref="On"/>
+        <xs:choice minOccurs="0">
+          <xs:element ref="Host"/>
+          <xs:element ref="On"/>
+        </xs:choice>
       </xs:sequence>
       <xs:attribute name="default" type="xs:integer"/>
       <xs:attribute name="id" type="xs:NCName"/>
@@ -5081,13 +5095,13 @@
   <xs:element name="CActorTriangle">
     <xs:complexType>
       <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="Aliases"/>
         <xs:element minOccurs="0" ref="Macros"/>
-        <xs:choice>
-          <xs:element ref="Remove"/>
-          <xs:element minOccurs="0" maxOccurs="unbounded" ref="Aliases"/>
-        </xs:choice>
         <xs:element minOccurs="0" ref="Inherits"/>
-        <xs:element minOccurs="0" ref="VisibilityShape"/>
+        <xs:choice minOccurs="0">
+          <xs:element ref="Remove"/>
+          <xs:element ref="VisibilityShape"/>
+        </xs:choice>
         <xs:choice minOccurs="0" maxOccurs="unbounded">
           <xs:element ref="Angle"/>
           <xs:element ref="Filter"/>
@@ -5102,7 +5116,10 @@
         </xs:choice>
         <xs:choice minOccurs="0">
           <xs:element ref="AngleAnimProps"/>
-          <xs:element ref="Scale"/>
+          <xs:sequence>
+            <xs:element ref="Scale"/>
+            <xs:element ref="ModelFlags"/>
+          </xs:sequence>
         </xs:choice>
       </xs:sequence>
       <xs:attribute name="abil" type="xs:NCName"/>
@@ -5661,11 +5678,9 @@
           <xs:element ref="TeamColorStyle"/>
           <xs:element ref="VisibleToAtCreation"/>
         </xs:choice>
+        <xs:element minOccurs="0" ref="ModelAspectSets"/>
         <xs:element minOccurs="0" ref="RingRadius"/>
-        <xs:choice minOccurs="0">
-          <xs:element ref="ModelAspectSets"/>
-          <xs:element ref="ModelFlags"/>
-        </xs:choice>
+        <xs:element minOccurs="0" ref="ModelFlags"/>
       </xs:sequence>
       <xs:attribute name="id" use="required" type="xs:NCName"/>
       <xs:attribute name="parent" use="required" type="xs:NCName"/>
@@ -6473,16 +6488,14 @@
   <xs:element name="HealResponse">
     <xs:complexType>
       <xs:sequence>
+        <xs:element minOccurs="0" ref="RequireEffectArray"/>
+        <xs:element minOccurs="0" ref="Cost"/>
         <xs:choice>
           <xs:element ref="Vital"/>
+          <xs:element minOccurs="0" maxOccurs="unbounded" ref="ValidatorArray"/>
           <xs:element minOccurs="0" maxOccurs="unbounded" ref="ExcludeEffectArray"/>
         </xs:choice>
-        <xs:element minOccurs="0" ref="RequireEffectArray"/>
-        <xs:element minOccurs="0" maxOccurs="unbounded" ref="ValidatorArray"/>
-        <xs:choice>
-          <xs:element ref="Cost"/>
-          <xs:element maxOccurs="unbounded" ref="HealTypes"/>
-        </xs:choice>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="HealTypes"/>
       </xs:sequence>
       <xs:attribute name="Chance" type="xs:integer"/>
       <xs:attribute name="Handled" type="xs:NCName"/>
@@ -6669,9 +6682,9 @@
       <xs:sequence>
         <xs:element minOccurs="0" maxOccurs="unbounded" ref="Offsets"/>
         <xs:element minOccurs="0" maxOccurs="unbounded" ref="HitMask"/>
-        <xs:element minOccurs="0" maxOccurs="unbounded" ref="DisableValidatorArray"/>
-        <xs:element minOccurs="0" ref="GateCollision"/>
         <xs:element minOccurs="0" ref="RemoveValidatorArray"/>
+        <xs:element minOccurs="0" ref="GateCollision"/>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="DisableValidatorArray"/>
         <xs:element minOccurs="0" ref="HitsChangedEffect"/>
       </xs:sequence>
       <xs:attribute name="default" type="xs:integer"/>
@@ -6980,15 +6993,13 @@
   <xs:element name="CBehaviorWander">
     <xs:complexType>
       <xs:sequence>
+        <xs:element minOccurs="0" ref="Cost"/>
+        <xs:element minOccurs="0" ref="Leash"/>
         <xs:sequence minOccurs="0">
           <xs:element ref="TimeLimitFactor"/>
           <xs:element ref="InfoFlags"/>
         </xs:sequence>
-        <xs:element minOccurs="0" ref="Cost"/>
-        <xs:choice minOccurs="0">
-          <xs:element ref="Alignment"/>
-          <xs:element ref="Leash"/>
-        </xs:choice>
+        <xs:element minOccurs="0" ref="Alignment"/>
         <xs:choice minOccurs="0" maxOccurs="unbounded">
           <xs:element ref="Delay"/>
           <xs:element ref="MinimumRange"/>
@@ -7706,11 +7717,11 @@
   <xs:element name="CConfig">
     <xs:complexType>
       <xs:sequence>
-        <xs:element minOccurs="0" ref="Name"/>
         <xs:sequence minOccurs="0">
           <xs:element maxOccurs="unbounded" ref="HeroArray"/>
           <xs:element maxOccurs="unbounded" ref="MapUnitArray"/>
         </xs:sequence>
+        <xs:element minOccurs="0" ref="Name"/>
         <xs:element minOccurs="0" maxOccurs="unbounded" ref="MountArray"/>
         <xs:choice minOccurs="0">
           <xs:sequence>
@@ -8135,43 +8146,27 @@
   <xs:element name="CConversation">
     <xs:complexType>
       <xs:sequence>
-        <xs:sequence minOccurs="0">
-          <xs:element ref="AnimBlendDefault"/>
-          <xs:element ref="AnimBlendOut"/>
-          <xs:element maxOccurs="unbounded" ref="ObjectStates"/>
-          <xs:element maxOccurs="unbounded" ref="FacialAnims"/>
-        </xs:sequence>
         <xs:element minOccurs="0" ref="EditorCategories"/>
-        <xs:choice minOccurs="0" maxOccurs="unbounded">
-          <xs:element ref="Groups"/>
-          <xs:element ref="Lines"/>
-          <xs:element ref="Comments"/>
-          <xs:element ref="DefaultSpeaker1"/>
-          <xs:element ref="Jumps"/>
-          <xs:element ref="ProductionLevel"/>
-          <xs:element ref="RootItems"/>
+        <xs:choice>
+          <xs:choice minOccurs="0" maxOccurs="unbounded">
+            <xs:element ref="Groups"/>
+            <xs:element ref="Lines"/>
+            <xs:element ref="Comments"/>
+            <xs:element ref="DefaultSpeaker1"/>
+            <xs:element ref="Jumps"/>
+            <xs:element ref="ProductionLevel"/>
+            <xs:element ref="RootItems"/>
+          </xs:choice>
+          <xs:sequence>
+            <xs:element ref="AnimBlendDefault"/>
+            <xs:element ref="AnimBlendOut"/>
+            <xs:element maxOccurs="unbounded" ref="ObjectStates"/>
+            <xs:element maxOccurs="unbounded" ref="FacialAnims"/>
+          </xs:sequence>
         </xs:choice>
       </xs:sequence>
       <xs:attribute name="default" type="xs:integer"/>
       <xs:attribute name="id" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="AnimBlendDefault">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="ObjectStates">
-    <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:NCName"/>
-      <xs:attribute name="value" use="required" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="FacialAnims">
-    <xs:complexType>
-      <xs:attribute name="Id" use="required" type="xs:NCName"/>
-      <xs:attribute name="SpeechTag" use="required" type="xs:NCName"/>
-      <xs:attribute name="Text" use="required"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="Comments">
@@ -8200,6 +8195,24 @@
       <xs:attribute name="index" type="xs:integer"/>
       <xs:attribute name="removed" type="xs:integer"/>
       <xs:attribute name="value" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="AnimBlendDefault">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ObjectStates">
+    <xs:complexType>
+      <xs:attribute name="index" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="FacialAnims">
+    <xs:complexType>
+      <xs:attribute name="Id" use="required" type="xs:NCName"/>
+      <xs:attribute name="SpeechTag" use="required" type="xs:NCName"/>
+      <xs:attribute name="Text" use="required"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="CConversationState">
@@ -9184,7 +9197,7 @@
   </xs:element>
   <xs:element name="LeechScoreArray">
     <xs:complexType>
-      <xs:attribute name="Validator"/>
+      <xs:attribute name="Validator" type="xs:NCName"/>
       <xs:attribute name="Value" type="xs:NCName"/>
       <xs:attribute name="index" type="xs:integer"/>
       <xs:attribute name="removed" type="xs:integer"/>
@@ -9810,11 +9823,11 @@
   <xs:element name="CEffectSet">
     <xs:complexType>
       <xs:sequence>
-        <xs:element minOccurs="0" ref="EditorCategories"/>
         <xs:choice minOccurs="0">
           <xs:element ref="CasterHistory"/>
           <xs:element ref="IgnoreParentMarker"/>
         </xs:choice>
+        <xs:element minOccurs="0" ref="EditorCategories"/>
         <xs:choice minOccurs="0" maxOccurs="unbounded">
           <xs:element ref="Chance"/>
           <xs:element ref="EffectArray"/>
@@ -10136,6 +10149,7 @@
   <xs:element name="CGame">
     <xs:complexType>
       <xs:sequence>
+        <xs:element minOccurs="0" ref="TauntAbil"/>
         <xs:choice minOccurs="0" maxOccurs="unbounded">
           <xs:element ref="AcquireLeashRadius"/>
           <xs:element ref="AcquireLeashResetRadius"/>
@@ -10172,38 +10186,42 @@
           <xs:element ref="TriggerLibs"/>
         </xs:choice>
         <xs:element minOccurs="0" ref="AttackRevealTime"/>
-        <xs:sequence minOccurs="0">
-          <xs:element ref="PenaltyRevealTime"/>
-          <xs:element ref="StalemateTestTime"/>
-          <xs:element ref="StalemateWarningTime"/>
-          <xs:element ref="HeroOverlapPercent"/>
-          <xs:element ref="CatapultOverlapPercent"/>
-          <xs:element ref="SkipAvoidanceSpeedScale"/>
-          <xs:element ref="AttackRevealBehavior"/>
-          <xs:element ref="ExtraStealthActiveBehavior"/>
-          <xs:element ref="AI"/>
-          <xs:element maxOccurs="unbounded" ref="FilterResults"/>
-          <xs:element ref="UncontestedCombatPeriod"/>
-          <xs:element ref="VeterancySearchRadius"/>
-          <xs:element ref="VeterancySearchFilters"/>
-          <xs:element ref="TeleportResetRange"/>
-          <xs:element ref="JoinInProgress"/>
-          <xs:element ref="PathingBlockerPushPriorityRange"/>
-          <xs:element ref="ProximityAttackAcquireRange"/>
-          <xs:element ref="ProximityAttackUseRange"/>
-          <xs:element ref="MinArmorCap"/>
-          <xs:element ref="MaxArmorCap"/>
-          <xs:element ref="LongRangedMissileRange"/>
-        </xs:sequence>
         <xs:element minOccurs="0" ref="AISettings"/>
-        <xs:element minOccurs="0" maxOccurs="unbounded" ref="AIDifficultySettings"/>
         <xs:choice>
-          <xs:element ref="TauntAbil"/>
-          <xs:element minOccurs="0" maxOccurs="unbounded" ref="MaxVitalForFractionalDamage"/>
+          <xs:element minOccurs="0" maxOccurs="unbounded" ref="AIDifficultySettings"/>
+          <xs:sequence>
+            <xs:element ref="PenaltyRevealTime"/>
+            <xs:element ref="StalemateTestTime"/>
+            <xs:element ref="StalemateWarningTime"/>
+            <xs:element ref="HeroOverlapPercent"/>
+            <xs:element ref="CatapultOverlapPercent"/>
+            <xs:element ref="SkipAvoidanceSpeedScale"/>
+            <xs:element ref="AttackRevealBehavior"/>
+            <xs:element ref="ExtraStealthActiveBehavior"/>
+            <xs:element ref="AI"/>
+            <xs:element maxOccurs="unbounded" ref="FilterResults"/>
+            <xs:element ref="UncontestedCombatPeriod"/>
+            <xs:element ref="VeterancySearchRadius"/>
+            <xs:element ref="VeterancySearchFilters"/>
+            <xs:element ref="TeleportResetRange"/>
+            <xs:element ref="JoinInProgress"/>
+            <xs:element ref="PathingBlockerPushPriorityRange"/>
+            <xs:element ref="ProximityAttackAcquireRange"/>
+            <xs:element ref="ProximityAttackUseRange"/>
+            <xs:element ref="MinArmorCap"/>
+            <xs:element ref="MaxArmorCap"/>
+            <xs:element ref="LongRangedMissileRange"/>
+          </xs:sequence>
         </xs:choice>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="MaxVitalForFractionalDamage"/>
       </xs:sequence>
       <xs:attribute name="default" type="xs:integer"/>
       <xs:attribute name="id" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="TauntAbil">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="AIBuildDefault">
@@ -10429,109 +10447,6 @@
       <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="PenaltyRevealTime">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="StalemateTestTime">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="StalemateWarningTime">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="HeroOverlapPercent">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:decimal"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="CatapultOverlapPercent">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:decimal"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="SkipAvoidanceSpeedScale">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:decimal"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="AttackRevealBehavior">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="ExtraStealthActiveBehavior">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="AI">
-    <xs:complexType>
-      <xs:attribute name="File" use="required"/>
-      <xs:attribute name="Id" use="required" type="xs:NCName"/>
-      <xs:attribute name="Name" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="FilterResults">
-    <xs:complexType>
-      <xs:attribute name="Filter" use="required"/>
-      <xs:attribute name="Result" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="UncontestedCombatPeriod">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="VeterancySearchRadius">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="VeterancySearchFilters">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="JoinInProgress">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="PathingBlockerPushPriorityRange">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="ProximityAttackAcquireRange">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="ProximityAttackUseRange">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="MinArmorCap">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="MaxArmorCap">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="LongRangedMissileRange">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
   <xs:element name="AISettings">
     <xs:complexType>
       <xs:sequence>
@@ -10679,9 +10594,107 @@
       <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="TauntAbil">
+  <xs:element name="PenaltyRevealTime">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="StalemateTestTime">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="StalemateWarningTime">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="HeroOverlapPercent">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:decimal"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CatapultOverlapPercent">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:decimal"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="SkipAvoidanceSpeedScale">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:decimal"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="AttackRevealBehavior">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ExtraStealthActiveBehavior">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="AI">
+    <xs:complexType>
+      <xs:attribute name="File" use="required"/>
+      <xs:attribute name="Id" use="required" type="xs:NCName"/>
+      <xs:attribute name="Name" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="FilterResults">
+    <xs:complexType>
+      <xs:attribute name="Filter" use="required"/>
+      <xs:attribute name="Result" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="UncontestedCombatPeriod">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="VeterancySearchRadius">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="VeterancySearchFilters">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="JoinInProgress">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="PathingBlockerPushPriorityRange">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ProximityAttackAcquireRange">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ProximityAttackUseRange">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="MinArmorCap">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="MaxArmorCap">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="LongRangedMissileRange">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="MaxVitalForFractionalDamage">
@@ -11297,9 +11310,11 @@
         <xs:element ref="MinPlayers"/>
         <xs:element ref="MaxPlayers"/>
         <xs:element minOccurs="0" ref="TeamCount"/>
-        <xs:element minOccurs="0" ref="AIDifficulty"/>
         <xs:element minOccurs="0" ref="PlayersPerTeam"/>
-        <xs:element minOccurs="0" ref="PlayersPerTandem"/>
+        <xs:choice minOccurs="0">
+          <xs:element ref="AIDifficulty"/>
+          <xs:element ref="PlayersPerTandem"/>
+        </xs:choice>
         <xs:element maxOccurs="unbounded" ref="Options"/>
       </xs:sequence>
     </xs:complexType>
@@ -11319,12 +11334,12 @@
       <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="AIDifficulty">
+  <xs:element name="PlayersPerTeam">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="PlayersPerTeam">
+  <xs:element name="AIDifficulty">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
@@ -11787,9 +11802,9 @@
           <xs:element ref="VolumeRolloffPoints"/>
         </xs:choice>
         <xs:choice>
-          <xs:element minOccurs="0" maxOccurs="unbounded" ref="MaxFadeOut"/>
-          <xs:element minOccurs="0" maxOccurs="unbounded" ref="StartupDSPArray"/>
           <xs:element minOccurs="0" maxOccurs="unbounded" ref="CategoryDucking"/>
+          <xs:element minOccurs="0" maxOccurs="unbounded" ref="StartupDSPArray"/>
+          <xs:element minOccurs="0" maxOccurs="unbounded" ref="MaxFadeOut"/>
         </xs:choice>
       </xs:sequence>
       <xs:attribute name="LocalAllyVolumeAdjustment"/>
@@ -11851,10 +11866,10 @@
       <xs:attribute name="Volume" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="MaxFadeOut">
+  <xs:element name="CategoryDucking">
     <xs:complexType>
-      <xs:attribute name="Time" type="xs:integer"/>
-      <xs:attribute name="Volume" type="xs:decimal"/>
+      <xs:attribute name="index" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="StartupDSPArray">
@@ -11862,10 +11877,10 @@
       <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="CategoryDucking">
+  <xs:element name="MaxFadeOut">
     <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:NCName"/>
-      <xs:attribute name="value" use="required" type="xs:decimal"/>
+      <xs:attribute name="Time" type="xs:integer"/>
+      <xs:attribute name="Volume" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="StartupMovieArray">
@@ -12013,19 +12028,19 @@
   <xs:element name="CGoalBeacon">
     <xs:complexType>
       <xs:sequence>
+        <xs:element minOccurs="0" ref="FlagArray"/>
         <xs:element minOccurs="0" ref="MinLifePercent"/>
         <xs:element minOccurs="0" ref="BaseBenefitScore"/>
         <xs:element minOccurs="0" ref="CapturedByEnemyBonus"/>
-        <xs:sequence minOccurs="0">
-          <xs:element ref="TimeToExecute"/>
-          <xs:element ref="CapturedByAllyBonus"/>
-        </xs:sequence>
         <xs:choice minOccurs="0" maxOccurs="unbounded">
           <xs:element ref="AssignmentValidators"/>
           <xs:element ref="EnemyThreatFactor"/>
         </xs:choice>
         <xs:choice minOccurs="0">
-          <xs:element ref="FlagArray"/>
+          <xs:sequence>
+            <xs:element ref="TimeToExecute"/>
+            <xs:element ref="CapturedByAllyBonus"/>
+          </xs:sequence>
           <xs:sequence>
             <xs:element ref="MinStagingRange"/>
             <xs:element ref="MaxStagingRange"/>
@@ -12115,11 +12130,9 @@
           <xs:element ref="TargetFilters"/>
           <xs:element ref="Validators"/>
         </xs:choice>
+        <xs:element minOccurs="0" ref="OvercommitFactor"/>
         <xs:element minOccurs="0" ref="FlagArray"/>
-        <xs:choice minOccurs="0">
-          <xs:element ref="TimeToExecute"/>
-          <xs:element ref="OvercommitFactor"/>
-        </xs:choice>
+        <xs:element minOccurs="0" ref="TimeToExecute"/>
       </xs:sequence>
       <xs:attribute name="default" type="xs:integer"/>
       <xs:attribute name="id" type="xs:NCName"/>
@@ -12166,8 +12179,8 @@
   <xs:element name="CGoalHealingAltar">
     <xs:complexType>
       <xs:sequence>
-        <xs:element minOccurs="0" ref="BenefitScorePing"/>
         <xs:element minOccurs="0" ref="FlagArray"/>
+        <xs:element minOccurs="0" ref="BenefitScorePing"/>
         <xs:element minOccurs="0" ref="MaxLifePercent"/>
         <xs:sequence minOccurs="0">
           <xs:element ref="BenefitPerLifePercentMissing"/>
@@ -12200,22 +12213,22 @@
   <xs:element name="CGoalHealingWell">
     <xs:complexType>
       <xs:sequence>
-        <xs:choice minOccurs="0">
-          <xs:element ref="BenefitScorePing"/>
-          <xs:element ref="EnemyThreatFactor"/>
-        </xs:choice>
         <xs:element minOccurs="0" maxOccurs="unbounded" ref="FlagArray"/>
         <xs:element minOccurs="0" ref="BaseBenefitScore"/>
         <xs:sequence minOccurs="0">
           <xs:element ref="MinLifePercent"/>
           <xs:element ref="MaxLifePercent"/>
         </xs:sequence>
-        <xs:sequence minOccurs="0">
-          <xs:element ref="BenefitPerLifePercentMissing"/>
-          <xs:element ref="BenefitPerEnergyPercentMissing"/>
-          <xs:element ref="EnergyBenefitPercentThreshold"/>
-          <xs:element ref="HealingCooldownBehavior"/>
-        </xs:sequence>
+        <xs:choice minOccurs="0">
+          <xs:element ref="BenefitScorePing"/>
+          <xs:element ref="EnemyThreatFactor"/>
+          <xs:sequence>
+            <xs:element ref="BenefitPerLifePercentMissing"/>
+            <xs:element ref="BenefitPerEnergyPercentMissing"/>
+            <xs:element ref="EnergyBenefitPercentThreshold"/>
+            <xs:element ref="HealingCooldownBehavior"/>
+          </xs:sequence>
+        </xs:choice>
       </xs:sequence>
       <xs:attribute name="default" type="xs:integer"/>
       <xs:attribute name="id" type="xs:NCName"/>
@@ -12718,18 +12731,22 @@
   <xs:element name="CHeroMastery">
     <xs:complexType>
       <xs:sequence>
-        <xs:element minOccurs="0" ref="ProductId"/>
-        <xs:element minOccurs="0" ref="Level"/>
-        <xs:sequence minOccurs="0">
-          <xs:element ref="Name"/>
-          <xs:element ref="SortName"/>
-        </xs:sequence>
+        <xs:choice minOccurs="0">
+          <xs:element ref="ProductId"/>
+          <xs:sequence>
+            <xs:element ref="Name"/>
+            <xs:element ref="SortName"/>
+          </xs:sequence>
+        </xs:choice>
         <xs:element minOccurs="0" ref="HyperlinkId"/>
-        <xs:sequence minOccurs="0">
-          <xs:element ref="Rarity"/>
-          <xs:element ref="RequiredRewardArray"/>
-          <xs:element ref="ReleaseDate"/>
-        </xs:sequence>
+        <xs:choice minOccurs="0">
+          <xs:element ref="Level"/>
+          <xs:sequence>
+            <xs:element ref="Rarity"/>
+            <xs:element ref="RequiredRewardArray"/>
+            <xs:element ref="ReleaseDate"/>
+          </xs:sequence>
+        </xs:choice>
       </xs:sequence>
       <xs:attribute name="default" type="xs:integer"/>
       <xs:attribute name="id" type="xs:NCName"/>
@@ -12838,7 +12855,7 @@
   </xs:element>
   <xs:element name="Distance">
     <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
+      <xs:attribute name="value" use="required" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="CKineticFollow">
@@ -12925,11 +12942,13 @@
       <xs:sequence>
         <xs:element minOccurs="0" ref="Cycles"/>
         <xs:element minOccurs="0" ref="Duration"/>
-        <xs:element minOccurs="0" ref="XOffset"/>
         <xs:element minOccurs="0" ref="ValidatorArray"/>
-        <xs:element minOccurs="0" ref="ZOffset"/>
+        <xs:element minOccurs="0" ref="XOffset"/>
         <xs:element minOccurs="0" ref="YOffset"/>
-        <xs:element minOccurs="0" ref="ApplyAsVelocity"/>
+        <xs:choice minOccurs="0">
+          <xs:element ref="ApplyAsVelocity"/>
+          <xs:element ref="ZOffset"/>
+        </xs:choice>
       </xs:sequence>
       <xs:attribute name="default" type="xs:integer"/>
       <xs:attribute name="id" type="xs:NCName"/>
@@ -12940,17 +12959,17 @@
       <xs:attribute name="value" use="required" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="ZOffset">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
   <xs:element name="YOffset">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="ApplyAsVelocity">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ZOffset">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
@@ -13103,6 +13122,7 @@
           <xs:element ref="HyperlinkId"/>
         </xs:sequence>
         <xs:element minOccurs="0" ref="CutsceneFile"/>
+        <xs:element minOccurs="0" ref="Description"/>
         <xs:choice minOccurs="0" maxOccurs="unbounded">
           <xs:element ref="DisplayModel"/>
           <xs:element ref="Rarity"/>
@@ -13113,7 +13133,6 @@
           <xs:element ref="TileCutsceneFile"/>
         </xs:sequence>
         <xs:choice>
-          <xs:element ref="Description"/>
           <xs:sequence>
             <xs:element ref="ServerId"/>
             <xs:element ref="RequiredRewardArray"/>
@@ -13744,18 +13763,16 @@
           <xs:element ref="TurnType"/>
           <xs:element ref="YawPitchRoll"/>
         </xs:choice>
+        <xs:element minOccurs="0" ref="YawPitchRollAccel"/>
+        <xs:element minOccurs="0" ref="ThrowForward"/>
+        <xs:element minOccurs="0" ref="OutroAltitude"/>
         <xs:element minOccurs="0" ref="PowerslideAngle"/>
-        <xs:choice minOccurs="0">
-          <xs:element ref="CheckMeshCollision"/>
-          <xs:element ref="ThrowForward"/>
-        </xs:choice>
-        <xs:element minOccurs="0" ref="MeshEdgesCornerRoundingOffset"/>
         <xs:element minOccurs="0" maxOccurs="unbounded" ref="AdaptableParabolaDistances"/>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="AdaptableParabolaAccels"/>
+        <xs:element minOccurs="0" ref="CheckMeshCollision"/>
         <xs:choice>
-          <xs:element ref="OutroAltitude"/>
-          <xs:element ref="YawPitchRollAccel"/>
+          <xs:element ref="MeshEdgesCornerRoundingOffset"/>
           <xs:element minOccurs="0" maxOccurs="unbounded" ref="Overlays"/>
-          <xs:element minOccurs="0" maxOccurs="unbounded" ref="AdaptableParabolaAccels"/>
         </xs:choice>
       </xs:sequence>
       <xs:attribute name="Driver" type="xs:NCName"/>
@@ -13880,9 +13897,9 @@
       <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="PowerslideAngle">
+  <xs:element name="YawPitchRollAccel">
     <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
+      <xs:attribute name="value" use="required" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="ThrowForward">
@@ -13890,9 +13907,14 @@
       <xs:attribute name="Z" use="required" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="MeshEdgesCornerRoundingOffset">
+  <xs:element name="OutroAltitude">
     <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:decimal"/>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="PowerslideAngle">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="AdaptableParabolaDistances">
@@ -13901,12 +13923,13 @@
       <xs:attribute name="value" use="required" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="OutroAltitude">
+  <xs:element name="AdaptableParabolaAccels">
     <xs:complexType>
-      <xs:attribute name="value" use="required"/>
+      <xs:attribute name="index" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="YawPitchRollAccel">
+  <xs:element name="MeshEdgesCornerRoundingOffset">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:decimal"/>
     </xs:complexType>
@@ -13914,12 +13937,6 @@
   <xs:element name="Overlays">
     <xs:complexType>
       <xs:attribute name="Scale"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="AdaptableParabolaAccels">
-    <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:NCName"/>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="RotationIgnoredByUnit">
@@ -13930,21 +13947,28 @@
   <xs:element name="MotionOverlays">
     <xs:complexType>
       <xs:sequence>
-        <xs:element minOccurs="0" ref="Axis"/>
         <xs:element minOccurs="0" ref="Type"/>
         <xs:element minOccurs="0" ref="Wavelength"/>
-        <xs:sequence minOccurs="0">
-          <xs:element ref="RevolverSpeed"/>
-          <xs:element ref="RevolverSpeedRange"/>
-          <xs:element ref="RevolverMaxSpeed"/>
-          <xs:element ref="RevolverMaxSpeedRange"/>
-          <xs:element ref="RevolverAccel"/>
-          <xs:element ref="RevolverAccelRange"/>
-        </xs:sequence>
+        <xs:choice minOccurs="0">
+          <xs:element ref="Axis"/>
+          <xs:sequence>
+            <xs:element ref="RevolverSpeed"/>
+            <xs:element ref="RevolverSpeedRange"/>
+            <xs:element ref="RevolverMaxSpeed"/>
+            <xs:element ref="RevolverMaxSpeedRange"/>
+            <xs:element ref="RevolverAccel"/>
+            <xs:element ref="RevolverAccelRange"/>
+          </xs:sequence>
+        </xs:choice>
       </xs:sequence>
       <xs:attribute name="Polarity" type="xs:NCName"/>
       <xs:attribute name="Type" type="xs:NCName"/>
       <xs:attribute name="Wavelength" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Wavelength">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="Axis">
@@ -13952,11 +13976,6 @@
       <xs:attribute name="X" use="required" type="xs:decimal"/>
       <xs:attribute name="Y" type="xs:decimal"/>
       <xs:attribute name="Z" type="xs:decimal"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="Wavelength">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="RevolverSpeed">
@@ -14035,14 +14054,12 @@
   <xs:element name="CPing">
     <xs:complexType>
       <xs:sequence>
-        <xs:choice>
-          <xs:element ref="Color"/>
-          <xs:choice minOccurs="0" maxOccurs="unbounded">
-            <xs:element ref="Model"/>
-            <xs:element ref="Sound"/>
-          </xs:choice>
+        <xs:choice minOccurs="0" maxOccurs="unbounded">
+          <xs:element ref="Model"/>
+          <xs:element ref="Sound"/>
         </xs:choice>
         <xs:element minOccurs="0" ref="Flags"/>
+        <xs:element minOccurs="0" ref="Color"/>
         <xs:element minOccurs="0" ref="Duration"/>
         <xs:element minOccurs="0" ref="Rotation"/>
         <xs:element minOccurs="0" ref="Scale"/>
@@ -14109,9 +14126,11 @@
   <xs:element name="CPreloadModel">
     <xs:complexType>
       <xs:sequence>
-        <xs:element minOccurs="0" ref="Flags"/>
         <xs:element minOccurs="0" ref="Variations"/>
-        <xs:element minOccurs="0" ref="Link"/>
+        <xs:choice minOccurs="0">
+          <xs:element ref="Flags"/>
+          <xs:element ref="Link"/>
+        </xs:choice>
       </xs:sequence>
       <xs:attribute name="default" type="xs:integer"/>
       <xs:attribute name="id" type="xs:NCName"/>
@@ -14157,17 +14176,19 @@
   <xs:element name="CRace">
     <xs:complexType>
       <xs:sequence>
-        <xs:sequence minOccurs="0">
-          <xs:element ref="Name"/>
-          <xs:element ref="StartLocationAlert"/>
-          <xs:element ref="GameMusic"/>
-        </xs:sequence>
         <xs:element minOccurs="0" ref="AttributeId"/>
-        <xs:sequence minOccurs="0">
-          <xs:element maxOccurs="unbounded" ref="Flags"/>
-          <xs:element ref="StartingUnitArray"/>
-          <xs:element ref="GlossaryTeamColorIndex"/>
-        </xs:sequence>
+        <xs:choice minOccurs="0">
+          <xs:sequence>
+            <xs:element ref="Name"/>
+            <xs:element ref="StartLocationAlert"/>
+            <xs:element ref="GameMusic"/>
+          </xs:sequence>
+          <xs:sequence>
+            <xs:element maxOccurs="unbounded" ref="Flags"/>
+            <xs:element ref="StartingUnitArray"/>
+            <xs:element ref="GlossaryTeamColorIndex"/>
+          </xs:sequence>
+        </xs:choice>
         <xs:sequence minOccurs="0">
           <xs:element ref="MiniMapBorderColor"/>
           <xs:element ref="PlacementGridColorBlindColor"/>
@@ -14465,17 +14486,17 @@
       <xs:choice>
         <xs:element ref="Flags"/>
         <xs:sequence>
+          <xs:element ref="Category"/>
+          <xs:element ref="IconFile"/>
+          <xs:element ref="IconCols"/>
+          <xs:element ref="IconRows"/>
+        </xs:sequence>
+        <xs:sequence>
           <xs:element ref="Name"/>
           <xs:element ref="Description"/>
           <xs:element ref="DescriptionUnearned"/>
           <xs:element ref="HyperlinkId"/>
           <xs:element ref="RewardDisplayType"/>
-        </xs:sequence>
-        <xs:sequence>
-          <xs:element ref="Category"/>
-          <xs:element ref="IconFile"/>
-          <xs:element ref="IconCols"/>
-          <xs:element ref="IconRows"/>
         </xs:sequence>
       </xs:choice>
       <xs:attribute name="default" use="required" type="xs:integer"/>
@@ -14491,12 +14512,14 @@
           <xs:element ref="Category"/>
         </xs:sequence>
         <xs:element minOccurs="0" ref="License"/>
-        <xs:choice minOccurs="0" maxOccurs="unbounded">
-          <xs:element ref="AnnouncerPack"/>
-          <xs:element ref="Name"/>
-        </xs:choice>
         <xs:element minOccurs="0" ref="LargeImage"/>
-        <xs:element minOccurs="0" ref="Description"/>
+        <xs:choice>
+          <xs:element ref="Description"/>
+          <xs:choice minOccurs="0" maxOccurs="unbounded">
+            <xs:element ref="AnnouncerPack"/>
+            <xs:element ref="Name"/>
+          </xs:choice>
+        </xs:choice>
       </xs:sequence>
       <xs:attribute name="default" type="xs:integer"/>
       <xs:attribute name="id" use="required" type="xs:NCName"/>
@@ -14506,17 +14529,19 @@
   <xs:element name="CRewardBanner">
     <xs:complexType>
       <xs:sequence>
-        <xs:choice minOccurs="0" maxOccurs="unbounded">
-          <xs:element ref="Description"/>
-          <xs:element ref="License"/>
-          <xs:element ref="RewardDisplayType"/>
+        <xs:choice>
+          <xs:element ref="Name"/>
+          <xs:choice minOccurs="0" maxOccurs="unbounded">
+            <xs:element ref="Description"/>
+            <xs:element ref="License"/>
+            <xs:element ref="RewardDisplayType"/>
+          </xs:choice>
         </xs:choice>
         <xs:choice minOccurs="0">
           <xs:element ref="Category"/>
           <xs:element ref="DescriptionUnearned"/>
+          <xs:element ref="Banner"/>
         </xs:choice>
-        <xs:element minOccurs="0" ref="Name"/>
-        <xs:element minOccurs="0" ref="Banner"/>
       </xs:sequence>
       <xs:attribute name="default" type="xs:integer"/>
       <xs:attribute name="id" type="xs:NCName"/>
@@ -14556,13 +14581,15 @@
   <xs:element name="CRewardEmoticonPack">
     <xs:complexType>
       <xs:sequence>
-        <xs:choice minOccurs="0" maxOccurs="unbounded">
-          <xs:element ref="Description"/>
-          <xs:element ref="License"/>
+        <xs:choice>
+          <xs:element ref="Category"/>
+          <xs:choice minOccurs="0" maxOccurs="unbounded">
+            <xs:element ref="Description"/>
+            <xs:element ref="License"/>
+          </xs:choice>
         </xs:choice>
-        <xs:element minOccurs="0" ref="LargeImage"/>
-        <xs:element minOccurs="0" ref="Category"/>
         <xs:choice minOccurs="0">
+          <xs:element ref="LargeImage"/>
           <xs:element ref="RewardDisplayType"/>
           <xs:sequence>
             <xs:element ref="Name"/>
@@ -14595,15 +14622,17 @@
     <xs:complexType>
       <xs:sequence>
         <xs:element minOccurs="0" ref="Description"/>
-        <xs:choice minOccurs="0" maxOccurs="unbounded">
-          <xs:element ref="Category"/>
-          <xs:element ref="IconCols"/>
-          <xs:element ref="IconFile"/>
-          <xs:element ref="IconRows"/>
-          <xs:element ref="IconSlot"/>
-        </xs:choice>
         <xs:element minOccurs="0" ref="License"/>
-        <xs:element minOccurs="0" ref="LargeImage"/>
+        <xs:choice>
+          <xs:element ref="LargeImage"/>
+          <xs:choice minOccurs="0" maxOccurs="unbounded">
+            <xs:element ref="Category"/>
+            <xs:element ref="IconCols"/>
+            <xs:element ref="IconFile"/>
+            <xs:element ref="IconRows"/>
+            <xs:element ref="IconSlot"/>
+          </xs:choice>
+        </xs:choice>
         <xs:choice minOccurs="0" maxOccurs="unbounded">
           <xs:element ref="CutsceneFile"/>
           <xs:element ref="Flags"/>
@@ -14628,9 +14657,6 @@
   <xs:element name="CRewardHero">
     <xs:complexType>
       <xs:sequence>
-        <xs:element minOccurs="0" ref="LargeImage"/>
-        <xs:element minOccurs="0" ref="Flags"/>
-        <xs:element minOccurs="0" ref="CutsceneFile"/>
         <xs:sequence minOccurs="0">
           <xs:element ref="IconFile"/>
           <xs:element ref="IconCols"/>
@@ -14641,13 +14667,18 @@
           <xs:element ref="Category"/>
           <xs:element ref="License"/>
         </xs:choice>
+        <xs:element minOccurs="0" ref="LargeImage"/>
+        <xs:element minOccurs="0" ref="Flags"/>
+        <xs:element minOccurs="0" ref="CutsceneFile"/>
         <xs:choice minOccurs="0" maxOccurs="unbounded">
           <xs:element ref="Hero"/>
           <xs:element ref="RewardDisplayType"/>
         </xs:choice>
-        <xs:element minOccurs="0" ref="TypeDescription"/>
         <xs:element minOccurs="0" ref="Description"/>
-        <xs:element minOccurs="0" ref="DescriptionUnearned"/>
+        <xs:choice minOccurs="0">
+          <xs:element ref="DescriptionUnearned"/>
+          <xs:element ref="TypeDescription"/>
+        </xs:choice>
       </xs:sequence>
       <xs:attribute name="default" type="xs:integer"/>
       <xs:attribute name="id" type="xs:NCName"/>
@@ -14665,25 +14696,21 @@
   <xs:element name="CRewardIcon">
     <xs:complexType>
       <xs:sequence>
+        <xs:element minOccurs="0" ref="License"/>
         <xs:element minOccurs="0" ref="LargeImage"/>
         <xs:sequence minOccurs="0">
           <xs:element ref="Category"/>
           <xs:element ref="IconFile"/>
         </xs:sequence>
-        <xs:choice minOccurs="0">
-          <xs:element ref="License"/>
-          <xs:sequence>
-            <xs:element ref="IconCols"/>
-            <xs:element ref="IconRows"/>
-          </xs:sequence>
-        </xs:choice>
+        <xs:sequence minOccurs="0">
+          <xs:element ref="IconCols"/>
+          <xs:element ref="IconRows"/>
+        </xs:sequence>
+        <xs:element minOccurs="0" ref="Flags"/>
         <xs:element minOccurs="0" ref="Name"/>
         <xs:element minOccurs="0" ref="Description"/>
         <xs:element minOccurs="0" ref="IconSlot"/>
-        <xs:choice minOccurs="0">
-          <xs:element ref="DescriptionUnearned"/>
-          <xs:element ref="Flags"/>
-        </xs:choice>
+        <xs:element minOccurs="0" ref="DescriptionUnearned"/>
         <xs:element minOccurs="0" ref="TypeDescription"/>
         <xs:element minOccurs="0" ref="CutsceneFile"/>
         <xs:element minOccurs="0" ref="RewardDisplayType"/>
@@ -14696,7 +14723,6 @@
   <xs:element name="CRewardLootChest">
     <xs:complexType>
       <xs:sequence>
-        <xs:element minOccurs="0" ref="TypeDescription"/>
         <xs:sequence minOccurs="0">
           <xs:element ref="IconFile"/>
           <xs:element ref="IconCols"/>
@@ -14705,6 +14731,7 @@
         </xs:sequence>
         <xs:choice>
           <xs:element ref="Category"/>
+          <xs:element ref="TypeDescription"/>
           <xs:choice minOccurs="0" maxOccurs="unbounded">
             <xs:element ref="Name"/>
             <xs:element ref="RewardDisplayType"/>
@@ -14735,18 +14762,17 @@
   <xs:element name="CRewardMount">
     <xs:complexType>
       <xs:sequence>
-        <xs:choice minOccurs="0">
-          <xs:sequence>
-            <xs:element ref="IconFile"/>
-            <xs:element ref="IconCols"/>
-            <xs:element ref="IconRows"/>
-            <xs:element ref="IconSlot"/>
-          </xs:sequence>
-          <xs:sequence>
-            <xs:element ref="TypeDescription"/>
-            <xs:element ref="Name"/>
-          </xs:sequence>
-        </xs:choice>
+        <xs:sequence minOccurs="0">
+          <xs:element ref="IconFile"/>
+          <xs:element ref="IconCols"/>
+          <xs:element ref="IconRows"/>
+          <xs:element ref="IconSlot"/>
+        </xs:sequence>
+        <xs:element minOccurs="0" ref="CutsceneFile"/>
+        <xs:sequence minOccurs="0">
+          <xs:element ref="TypeDescription"/>
+          <xs:element ref="Name"/>
+        </xs:sequence>
         <xs:choice minOccurs="0" maxOccurs="unbounded">
           <xs:element ref="Category"/>
           <xs:element ref="Description"/>
@@ -14755,10 +14781,7 @@
           <xs:element ref="Mount"/>
           <xs:element ref="RewardDisplayType"/>
         </xs:choice>
-        <xs:choice minOccurs="0">
-          <xs:element ref="CollectionCategory"/>
-          <xs:element ref="CutsceneFile"/>
-        </xs:choice>
+        <xs:element minOccurs="0" ref="CollectionCategory"/>
       </xs:sequence>
       <xs:attribute name="default" type="xs:integer"/>
       <xs:attribute name="id" type="xs:NMTOKEN"/>
@@ -14768,6 +14791,8 @@
   <xs:element name="CRewardPoints">
     <xs:complexType>
       <xs:sequence>
+        <xs:element minOccurs="0" ref="Points"/>
+        <xs:element minOccurs="0" ref="RewardDisplayType"/>
         <xs:sequence minOccurs="0">
           <xs:choice maxOccurs="unbounded">
             <xs:element ref="Category"/>
@@ -14781,8 +14806,6 @@
           <xs:element ref="DescriptionUnearned"/>
         </xs:sequence>
         <xs:element minOccurs="0" ref="TypeDescription"/>
-        <xs:element minOccurs="0" ref="Points"/>
-        <xs:element minOccurs="0" ref="RewardDisplayType"/>
       </xs:sequence>
       <xs:attribute name="default" type="xs:integer"/>
       <xs:attribute name="id" use="required" type="xs:NCName"/>
@@ -14847,16 +14870,14 @@
   <xs:element name="CRewardSkin">
     <xs:complexType>
       <xs:sequence>
+        <xs:element minOccurs="0" ref="Name"/>
         <xs:element minOccurs="0" ref="License"/>
         <xs:sequence minOccurs="0">
           <xs:element ref="Category"/>
           <xs:element ref="RewardDisplayType"/>
         </xs:sequence>
         <xs:choice minOccurs="0">
-          <xs:sequence>
-            <xs:element ref="Name"/>
-            <xs:element ref="Skin"/>
-          </xs:sequence>
+          <xs:element ref="Skin"/>
           <xs:sequence>
             <xs:element ref="Description"/>
             <xs:element ref="DescriptionUnearned"/>
@@ -14870,10 +14891,14 @@
   <xs:element name="CRewardSpray">
     <xs:complexType>
       <xs:sequence>
-        <xs:element minOccurs="0" ref="License"/>
-        <xs:element minOccurs="0" ref="CollectionCategory"/>
-        <xs:element minOccurs="0" ref="Name"/>
-        <xs:element minOccurs="0" ref="Spray"/>
+        <xs:choice minOccurs="0">
+          <xs:element ref="License"/>
+          <xs:element ref="Name"/>
+        </xs:choice>
+        <xs:choice minOccurs="0">
+          <xs:element ref="CollectionCategory"/>
+          <xs:element ref="Spray"/>
+        </xs:choice>
         <xs:choice minOccurs="0" maxOccurs="unbounded">
           <xs:element ref="Description"/>
           <xs:element ref="DescriptionUnearned"/>
@@ -14970,12 +14995,12 @@
   <xs:element name="CScoreValueCustom">
     <xs:complexType>
       <xs:sequence>
-        <xs:element minOccurs="0" ref="Icon"/>
-        <xs:element minOccurs="0" ref="PerformanceMeasure"/>
         <xs:element minOccurs="0" ref="PublishName"/>
         <xs:element minOccurs="0" ref="Sort"/>
+        <xs:element minOccurs="0" ref="Collapse"/>
+        <xs:element minOccurs="0" ref="Icon"/>
         <xs:choice>
-          <xs:element ref="Collapse"/>
+          <xs:element ref="PerformanceMeasure"/>
           <xs:choice minOccurs="0" maxOccurs="unbounded">
             <xs:element ref="Flags"/>
             <xs:element ref="Tooltip"/>
@@ -14989,12 +15014,12 @@
       <xs:attribute name="parent" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="PerformanceMeasure">
+  <xs:element name="Sort">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="Sort">
+  <xs:element name="PerformanceMeasure">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
@@ -15297,7 +15322,7 @@
     <xs:complexType>
       <xs:sequence>
         <xs:element minOccurs="0" ref="TemplateParam"/>
-        <xs:element minOccurs="0" ref="File"/>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="File"/>
         <xs:element minOccurs="0" ref="FacialAnim"/>
         <xs:element minOccurs="0" ref="LoopCount"/>
         <xs:element minOccurs="0" ref="LoopTime"/>
@@ -17276,13 +17301,11 @@
   <xs:element name="CUpgrade">
     <xs:complexType>
       <xs:sequence>
-        <xs:choice minOccurs="0">
-          <xs:element ref="Flags"/>
-          <xs:element ref="InfoTooltipPriority"/>
-        </xs:choice>
-        <xs:element minOccurs="0" ref="Name"/>
         <xs:element minOccurs="0" maxOccurs="unbounded" ref="AffectedUnitArray"/>
+        <xs:element minOccurs="0" ref="InfoTooltipPriority"/>
         <xs:element minOccurs="0" maxOccurs="unbounded" ref="EffectArray"/>
+        <xs:element minOccurs="0" ref="Flags"/>
+        <xs:element minOccurs="0" ref="Name"/>
         <xs:element minOccurs="0" ref="MaxLevel"/>
         <xs:element minOccurs="0" ref="Alert"/>
         <xs:sequence minOccurs="0">
@@ -18365,14 +18388,12 @@
   <xs:element name="CValidatorUnitCompareWeaponCooldown">
     <xs:complexType>
       <xs:sequence>
+        <xs:element minOccurs="0" ref="WhichUnit"/>
         <xs:sequence minOccurs="0">
           <xs:element ref="Compare"/>
           <xs:element ref="Value"/>
         </xs:sequence>
-        <xs:choice>
-          <xs:element ref="Weapon"/>
-          <xs:element ref="WhichUnit"/>
-        </xs:choice>
+        <xs:element minOccurs="0" ref="Weapon"/>
       </xs:sequence>
       <xs:attribute name="default" type="xs:integer"/>
       <xs:attribute name="id"/>
@@ -19240,6 +19261,7 @@
   <xs:element name="Preload">
     <xs:complexType>
       <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="Value"/>
         <xs:element minOccurs="0" maxOccurs="unbounded" ref="Asset"/>
         <xs:choice>
           <xs:element ref="Achievement"/>
@@ -19258,15 +19280,12 @@
         <xs:element minOccurs="0" maxOccurs="unbounded" ref="Sound"/>
         <xs:element minOccurs="0" maxOccurs="unbounded" ref="Soundtrack"/>
         <xs:choice>
-          <xs:element minOccurs="0" maxOccurs="unbounded" ref="Talent"/>
           <xs:element minOccurs="0" maxOccurs="unbounded" ref="Stat"/>
+          <xs:element minOccurs="0" maxOccurs="unbounded" ref="Talent"/>
         </xs:choice>
         <xs:element minOccurs="0" ref="Terrain"/>
         <xs:element minOccurs="0" maxOccurs="unbounded" ref="Unit"/>
-        <xs:choice>
-          <xs:element minOccurs="0" maxOccurs="unbounded" ref="Value"/>
-          <xs:element minOccurs="0" maxOccurs="unbounded" ref="Weapon"/>
-        </xs:choice>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="Weapon"/>
       </xs:sequence>
       <xs:attribute name="index" type="xs:integer"/>
       <xs:attribute name="removed" type="xs:integer"/>
@@ -19304,12 +19323,12 @@
       <xs:attribute name="id" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="Talent">
+  <xs:element name="Stat">
     <xs:complexType>
       <xs:attribute name="id" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="Stat">
+  <xs:element name="Talent">
     <xs:complexType>
       <xs:attribute name="id" use="required" type="xs:NCName"/>
     </xs:complexType>
@@ -19341,17 +19360,9 @@
       <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="Count">
+  <xs:element name="SearchFilters">
     <xs:complexType>
-      <xs:attribute name="Link" type="xs:NCName"/>
-      <xs:attribute name="State" type="xs:NCName"/>
-      <xs:attribute name="value"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="LaunchLocation">
-    <xs:complexType>
-      <xs:attribute name="Effect" type="xs:NCName"/>
-      <xs:attribute name="Value" type="xs:NCName"/>
+      <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="SearchFlags">
@@ -19360,63 +19371,22 @@
       <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="SearchFilters">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="Compare">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="WhichLocation">
-    <xs:complexType>
-      <xs:sequence>
-        <xs:choice minOccurs="0" maxOccurs="unbounded">
-          <xs:element ref="Effect"/>
-          <xs:element ref="Value"/>
-        </xs:choice>
-        <xs:choice minOccurs="0" maxOccurs="unbounded">
-          <xs:element ref="LineDashType"/>
-          <xs:element ref="ProjectionAngle"/>
-          <xs:element ref="ProjectionMultiplier"/>
-          <xs:element ref="ProjectionSourceEffect"/>
-          <xs:element ref="ProjectionSourceValue"/>
-          <xs:element ref="ProjectionTargetEffect"/>
-          <xs:element ref="ProjectionTargetValue"/>
-          <xs:element ref="UsesLineDash"/>
-        </xs:choice>
-        <xs:choice minOccurs="0">
-          <xs:element ref="ProjectionDistanceScale"/>
-          <xs:element ref="ProjectionOffset"/>
-        </xs:choice>
-      </xs:sequence>
-      <xs:attribute name="Effect" type="xs:NCName"/>
-      <xs:attribute name="History" type="xs:NCName"/>
-      <xs:attribute name="ProjectionSourceEffect" type="xs:NCName"/>
-      <xs:attribute name="ProjectionTargetValue" type="xs:NCName"/>
-      <xs:attribute name="Value" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
   <xs:element name="AreaArray">
     <xs:complexType>
       <xs:sequence>
-        <xs:element minOccurs="0" ref="TriangleFlags"/>
         <xs:element minOccurs="0" ref="InnerRadius"/>
         <xs:element minOccurs="0" ref="Arc"/>
         <xs:element minOccurs="0" ref="MaxCount"/>
+        <xs:sequence minOccurs="0">
+          <xs:element ref="Compare"/>
+          <xs:element ref="Count"/>
+          <xs:element ref="Validator"/>
+        </xs:sequence>
         <xs:element minOccurs="0" ref="InnerRadiusBonus"/>
         <xs:element minOccurs="0" ref="RadiusBonus"/>
-        <xs:choice minOccurs="0">
-          <xs:element ref="FacingAdjustment"/>
-          <xs:sequence>
-            <xs:element ref="Compare"/>
-            <xs:element ref="Count"/>
-            <xs:element ref="Validator"/>
-          </xs:sequence>
-        </xs:choice>
+        <xs:element minOccurs="0" ref="FacingAdjustment"/>
         <xs:choice>
+          <xs:element ref="TriangleFlags"/>
           <xs:choice minOccurs="0" maxOccurs="unbounded">
             <xs:element ref="Effect"/>
             <xs:element ref="Radius"/>
@@ -19465,13 +19435,60 @@
       <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="ExcludeArray">
+  <xs:element name="Compare">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Count">
+    <xs:complexType>
+      <xs:attribute name="Link" type="xs:NCName"/>
+      <xs:attribute name="State" type="xs:NCName"/>
+      <xs:attribute name="value"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="LaunchLocation">
     <xs:complexType>
       <xs:attribute name="Effect" type="xs:NCName"/>
       <xs:attribute name="Value" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="WhichLocation">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:choice minOccurs="0" maxOccurs="unbounded">
+          <xs:element ref="Effect"/>
+          <xs:element ref="Value"/>
+        </xs:choice>
+        <xs:choice minOccurs="0" maxOccurs="unbounded">
+          <xs:element ref="LineDashType"/>
+          <xs:element ref="ProjectionAngle"/>
+          <xs:element ref="ProjectionMultiplier"/>
+          <xs:element ref="ProjectionSourceEffect"/>
+          <xs:element ref="ProjectionSourceValue"/>
+          <xs:element ref="ProjectionTargetEffect"/>
+          <xs:element ref="ProjectionTargetValue"/>
+          <xs:element ref="UsesLineDash"/>
+        </xs:choice>
+        <xs:choice minOccurs="0">
+          <xs:element ref="ProjectionDistanceScale"/>
+          <xs:element ref="ProjectionOffset"/>
+        </xs:choice>
+      </xs:sequence>
+      <xs:attribute name="Effect" type="xs:NCName"/>
+      <xs:attribute name="History" type="xs:NCName"/>
+      <xs:attribute name="ProjectionSourceEffect" type="xs:NCName"/>
+      <xs:attribute name="ProjectionTargetValue" type="xs:NCName"/>
+      <xs:attribute name="Value" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="IncludeArray">
+    <xs:complexType>
+      <xs:attribute name="Effect" type="xs:NCName"/>
+      <xs:attribute name="Value" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ExcludeArray">
     <xs:complexType>
       <xs:attribute name="Effect" type="xs:NCName"/>
       <xs:attribute name="Value" type="xs:NCName"/>
@@ -19482,31 +19499,9 @@
       <xs:attribute name="value" use="required" type="xs:anyURI"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="RequireCasterUnit">
-    <xs:complexType>
-      <xs:attribute name="Effect" type="xs:NCName"/>
-      <xs:attribute name="Value" use="required" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
   <xs:element name="BehaviorLink">
     <xs:complexType>
       <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="ValidatorArray">
-    <xs:complexType>
-      <xs:attribute name="index" type="xs:integer"/>
-      <xs:attribute name="removed" type="xs:integer"/>
-      <xs:attribute name="value"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="Marker">
-    <xs:complexType>
-      <xs:sequence>
-        <xs:element minOccurs="0" maxOccurs="unbounded" ref="MatchFlags"/>
-      </xs:sequence>
-      <xs:attribute name="Duration"/>
-      <xs:attribute name="Link"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="WhichUnit">
@@ -19516,19 +19511,22 @@
       <xs:attribute name="Value" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="ExcludeOriginPlayer">
-    <xs:complexType>
-      <xs:attribute name="Value" use="required" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="ExcludeCasterUnit">
-    <xs:complexType>
-      <xs:attribute name="Value" use="required" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
   <xs:element name="RequireOriginPlayer">
     <xs:complexType>
       <xs:attribute name="Value" use="required" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="RequireCasterUnit">
+    <xs:complexType>
+      <xs:attribute name="Effect" type="xs:NCName"/>
+      <xs:attribute name="Value" use="required" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ValidatorArray">
+    <xs:complexType>
+      <xs:attribute name="index" type="xs:integer"/>
+      <xs:attribute name="removed" type="xs:integer"/>
+      <xs:attribute name="value"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="BehaviorCategories">
@@ -19540,6 +19538,25 @@
   <xs:element name="Chance">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:decimal"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Marker">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="MatchFlags"/>
+      </xs:sequence>
+      <xs:attribute name="Duration"/>
+      <xs:attribute name="Link"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ExcludeOriginPlayer">
+    <xs:complexType>
+      <xs:attribute name="Value" use="required" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ExcludeCasterUnit">
+    <xs:complexType>
+      <xs:attribute name="Value" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="Color">
@@ -19617,20 +19634,22 @@
   <xs:element name="Cost">
     <xs:complexType>
       <xs:sequence>
-        <xs:element minOccurs="0" ref="Behavior"/>
+        <xs:element minOccurs="0" ref="Player"/>
+        <xs:element minOccurs="0" ref="Abil"/>
+        <xs:element minOccurs="0" ref="ChargeCountUse"/>
         <xs:element minOccurs="0" ref="Vital"/>
         <xs:element minOccurs="0" ref="Charge"/>
         <xs:element minOccurs="0" ref="Cooldown"/>
-        <xs:element minOccurs="0" maxOccurs="unbounded" ref="CostEventEffectArray"/>
-        <xs:element minOccurs="0" ref="Abil"/>
-        <xs:element minOccurs="0" ref="ChargeCountUse"/>
+        <xs:choice>
+          <xs:element ref="Fraction"/>
+          <xs:element minOccurs="0" maxOccurs="unbounded" ref="CostEventEffectArray"/>
+        </xs:choice>
+        <xs:element minOccurs="0" ref="Behavior"/>
         <xs:element minOccurs="0" ref="ChargeTimeUse"/>
         <xs:sequence minOccurs="0">
           <xs:element ref="CooldownOperation"/>
           <xs:element ref="CooldownTimeUse"/>
         </xs:sequence>
-        <xs:element minOccurs="0" ref="Player"/>
-        <xs:element minOccurs="0" ref="Fraction"/>
       </xs:sequence>
       <xs:attribute name="Abil"/>
       <xs:attribute name="ChargeCountUse" type="xs:integer"/>
@@ -19640,25 +19659,9 @@
       <xs:attribute name="index" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="CostEventEffectArray">
-    <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:NCName"/>
-      <xs:attribute name="value" use="required" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
   <xs:element name="ChargeCountUse">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="ChargeTimeUse">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:decimal"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="CooldownTimeUse">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="Fraction">
@@ -19677,15 +19680,31 @@
       <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="CostEventEffectArray">
+    <xs:complexType>
+      <xs:attribute name="index" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ChargeTimeUse">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:decimal"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CooldownTimeUse">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:decimal"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ParentAbil">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="Effect">
     <xs:complexType>
       <xs:attribute name="id" type="xs:NCName"/>
       <xs:attribute name="value"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="AutoCastFilters">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="AutoCastValidatorArray">
@@ -19699,9 +19718,9 @@
       <xs:attribute name="value" use="required" type="xs:boolean"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="ParentAbil">
+  <xs:element name="AutoCastFilters">
     <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="Alignment">
@@ -19824,24 +19843,7 @@
       </xs:sequence>
     </xs:complexType>
   </xs:element>
-  <xs:element name="ShowProgressArray">
-    <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:NCName"/>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="Activity">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="ProgressButtonArray">
-    <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:NCName"/>
-      <xs:attribute name="value" use="required" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="ValidatedArray">
+  <xs:element name="PauseableArray">
     <xs:complexType>
       <xs:attribute name="index" use="required" type="xs:NCName"/>
       <xs:attribute name="value" use="required" type="xs:integer"/>
@@ -19858,6 +19860,73 @@
       <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="AbilityCategories">
+    <xs:complexType>
+      <xs:attribute name="index" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Arc">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:decimal"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CastOutroTime">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:decimal"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="FinishTime">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ShowProgressArray">
+    <xs:complexType>
+      <xs:attribute name="index" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CancelableArray">
+    <xs:complexType>
+      <xs:attribute name="index" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ValidatedArray">
+    <xs:complexType>
+      <xs:attribute name="index" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="TargetMessage">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Activity">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CursorEffect">
+    <xs:complexType>
+      <xs:attribute name="index" type="xs:integer"/>
+      <xs:attribute name="removed" type="xs:integer"/>
+      <xs:attribute name="value" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CastIntroTime">
+    <xs:complexType>
+      <xs:attribute name="index" type="xs:integer"/>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="SetLastTarget">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="UninterruptibleArray">
     <xs:complexType>
       <xs:attribute name="index" use="required" type="xs:NCName"/>
@@ -19870,35 +19939,17 @@
       <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="ProducedUnitArray">
+  <xs:element name="CancelCost">
     <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="CastOutroTime">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:decimal"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="AbilityCategories">
-    <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:NCName"/>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="Arc">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:decimal"/>
+      <xs:sequence>
+        <xs:element minOccurs="0" ref="Charge"/>
+        <xs:element ref="Cooldown"/>
+      </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="AutoCastRange">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="FinishTime">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="Range">
@@ -19912,25 +19963,7 @@
       <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="CastIntroTime">
-    <xs:complexType>
-      <xs:attribute name="index" type="xs:integer"/>
-      <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="CancelableArray">
-    <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:NCName"/>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="PauseableArray">
-    <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:NCName"/>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="SetLastTarget">
+  <xs:element name="ProducedUnitArray">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
@@ -19940,24 +19973,10 @@
       <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="CursorEffect">
+  <xs:element name="ProgressButtonArray">
     <xs:complexType>
-      <xs:attribute name="index" type="xs:integer"/>
-      <xs:attribute name="removed" type="xs:integer"/>
-      <xs:attribute name="value" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="CancelCost">
-    <xs:complexType>
-      <xs:sequence>
-        <xs:element minOccurs="0" ref="Charge"/>
-        <xs:element ref="Cooldown"/>
-      </xs:sequence>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="TargetMessage">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
+      <xs:attribute name="index" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="InterruptEffect">
@@ -20115,15 +20134,15 @@
       <xs:attribute name="value" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="Ability">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="Behavior">
     <xs:complexType>
       <xs:attribute name="id" type="xs:NCName"/>
       <xs:attribute name="value"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="Ability">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="Type">
@@ -20137,6 +20156,12 @@
       <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="TrackerUnit">
+    <xs:complexType>
+      <xs:attribute name="Effect" type="xs:NCName"/>
+      <xs:attribute name="Value" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="TrackedUnitValidatorArray">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:NCName"/>
@@ -20147,10 +20172,14 @@
       <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="TrackerUnit">
+  <xs:element name="Points">
     <xs:complexType>
-      <xs:attribute name="Effect" type="xs:NCName"/>
-      <xs:attribute name="Value" type="xs:NCName"/>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="RewardDisplayType">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="Category">
@@ -20195,33 +20224,10 @@
       <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="Points">
+  <xs:element name="Inherits">
     <xs:complexType>
+      <xs:attribute name="index" use="required" type="xs:NCName"/>
       <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="RewardDisplayType">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="Subject">
-    <xs:complexType>
-      <xs:attribute name="Filters"/>
-      <xs:attribute name="Terms"/>
-      <xs:attribute name="value" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="Scope">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="Actor">
-    <xs:complexType>
-      <xs:attribute name="Variations"/>
-      <xs:attribute name="id" type="xs:NCName"/>
-      <xs:attribute name="value" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="Model">
@@ -20230,48 +20236,9 @@
       <xs:attribute name="value"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="Filter">
+  <xs:element name="AnimBlendTime">
     <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:NCName"/>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="VisibleTo">
-    <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:NCName"/>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="Macros">
-    <xs:complexType>
-      <xs:attribute name="index" type="xs:integer"/>
-      <xs:attribute name="removed" type="xs:integer"/>
-      <xs:attribute name="value" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="HostSiteOps">
-    <xs:complexType>
-      <xs:attribute name="HoldPosition" type="xs:integer"/>
-      <xs:attribute name="HoldRotation" type="xs:integer"/>
-      <xs:attribute name="Ops"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="ModelFlags">
-    <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:NCName"/>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="AcceptedTransfers">
-    <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:NCName"/>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="AcceptedHostedPropTransfers">
-    <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:NCName"/>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
+      <xs:attribute name="value" use="required" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="DeathArray">
@@ -20378,6 +20345,11 @@
       <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="PlacementModel">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="MinimapIcon">
     <xs:complexType>
       <xs:attribute name="value" use="required"/>
@@ -20393,9 +20365,129 @@
       <xs:attribute name="value" use="required" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="MinimapIconBackgroundScale">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:decimal"/>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="MinimapRenderPriority">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="MinimapUnitStatusFrame">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Subject">
+    <xs:complexType>
+      <xs:attribute name="Filters"/>
+      <xs:attribute name="Terms"/>
+      <xs:attribute name="value" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Scope">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Actor">
+    <xs:complexType>
+      <xs:attribute name="Variations"/>
+      <xs:attribute name="id" type="xs:NCName"/>
+      <xs:attribute name="value" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="HostSiteOps">
+    <xs:complexType>
+      <xs:attribute name="HoldPosition" type="xs:integer"/>
+      <xs:attribute name="HoldRotation" type="xs:integer"/>
+      <xs:attribute name="Ops"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ModelAspectSets">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="Aspects"/>
+      </xs:sequence>
+      <xs:attribute name="index" type="xs:integer"/>
+      <xs:attribute name="removed" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Aspects">
+    <xs:complexType>
+      <xs:sequence minOccurs="0">
+        <xs:element ref="LabelExpression"/>
+        <xs:element ref="Test"/>
+        <xs:element ref="Model"/>
+        <xs:element ref="Name"/>
+      </xs:sequence>
+      <xs:attribute name="During" type="xs:NCName"/>
+      <xs:attribute name="LabelExpression"/>
+      <xs:attribute name="Model" type="xs:NCName"/>
+      <xs:attribute name="ModelOwnerHasPlayerId" type="xs:integer"/>
+      <xs:attribute name="Name" type="xs:NCName"/>
+      <xs:attribute name="Person" type="xs:NCName"/>
+      <xs:attribute name="RegardsAs" type="xs:NCName"/>
+      <xs:attribute name="index" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="LabelExpression">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Test">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="VisibilityShape">
+    <xs:complexType>
+      <xs:attribute name="Shape" use="required" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ModelFlags">
+    <xs:complexType>
+      <xs:attribute name="index" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="AcceptedTransfers">
+    <xs:complexType>
+      <xs:attribute name="index" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="AcceptedHostedPropTransfers">
+    <xs:complexType>
+      <xs:attribute name="index" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Macros">
+    <xs:complexType>
+      <xs:attribute name="index" type="xs:integer"/>
+      <xs:attribute name="removed" type="xs:integer"/>
+      <xs:attribute name="value" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Filter">
+    <xs:complexType>
+      <xs:attribute name="index" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="VisibleTo">
+    <xs:complexType>
+      <xs:attribute name="index" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Scale">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="MinimapUseSelfColor">
@@ -20408,14 +20500,52 @@
       <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="MinimapUnitStatusFrame">
+  <xs:element name="DeathActorModel">
     <xs:complexType>
       <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="MinimapIconBackgroundScale">
+  <xs:element name="DeathActorModelLow">
     <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:decimal"/>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CopySource">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="BarHeight">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="BarWidth">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CustomUnitStatusFrame">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="StatusBarFlags">
+    <xs:complexType>
+      <xs:attribute name="index" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="StatusBarGroups">
+    <xs:complexType>
+      <xs:attribute name="index" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="StatusBarOn">
+    <xs:complexType>
+      <xs:attribute name="index" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="DeathCustoms">
@@ -20460,117 +20590,6 @@
       <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="BarHeight">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="BarWidth">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="CustomUnitStatusFrame">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="StatusBarFlags">
-    <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:NCName"/>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="StatusBarOn">
-    <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:NCName"/>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="StatusBarGroups">
-    <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:NCName"/>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="PlacementModel">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="AnimBlendTime">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:decimal"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="VisibilityShape">
-    <xs:complexType>
-      <xs:attribute name="Shape" use="required" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="DeathActorModel">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="DeathActorModelLow">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="CopySource">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="Inherits">
-    <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:NCName"/>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="Scale">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="ModelAspectSets">
-    <xs:complexType>
-      <xs:sequence>
-        <xs:element minOccurs="0" maxOccurs="unbounded" ref="Aspects"/>
-      </xs:sequence>
-      <xs:attribute name="index" type="xs:integer"/>
-      <xs:attribute name="removed" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="Aspects">
-    <xs:complexType>
-      <xs:sequence minOccurs="0">
-        <xs:element ref="LabelExpression"/>
-        <xs:element ref="Test"/>
-        <xs:element ref="Model"/>
-        <xs:element ref="Name"/>
-      </xs:sequence>
-      <xs:attribute name="During" type="xs:NCName"/>
-      <xs:attribute name="LabelExpression"/>
-      <xs:attribute name="Model" type="xs:NCName"/>
-      <xs:attribute name="ModelOwnerHasPlayerId" type="xs:integer"/>
-      <xs:attribute name="Name" type="xs:NCName"/>
-      <xs:attribute name="Person" type="xs:NCName"/>
-      <xs:attribute name="RegardsAs" type="xs:NCName"/>
-      <xs:attribute name="index" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="LabelExpression">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="Test">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
   <xs:element name="BuildModel">
     <xs:complexType>
       <xs:attribute name="value" use="required"/>
@@ -20581,15 +20600,15 @@
       <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="Negate">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
   <xs:element name="OtherUnit">
     <xs:complexType>
       <xs:attribute name="Effect" type="xs:NCName"/>
       <xs:attribute name="Value" use="required" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Negate">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="Host">
@@ -20621,6 +20640,12 @@
       <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="PlacementAround">
+    <xs:complexType>
+      <xs:attribute name="Effect" type="xs:NCName"/>
+      <xs:attribute name="Value" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="TargetLocation">
     <xs:complexType>
       <xs:sequence>
@@ -20642,12 +20667,6 @@
           </xs:sequence>
         </xs:choice>
       </xs:sequence>
-      <xs:attribute name="Effect" type="xs:NCName"/>
-      <xs:attribute name="Value" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="PlacementAround">
-    <xs:complexType>
       <xs:attribute name="Effect" type="xs:NCName"/>
       <xs:attribute name="Value" type="xs:NCName"/>
     </xs:complexType>
@@ -20684,12 +20703,13 @@
       <xs:attribute name="Subject" use="required" type="xs:NMTOKEN"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="MinLifePercent">
+  <xs:element name="FlagArray">
     <xs:complexType>
+      <xs:attribute name="index" use="required" type="xs:NCName"/>
       <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="TimeToExecute">
+  <xs:element name="MinLifePercent">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
@@ -20704,9 +20724,8 @@
       <xs:attribute name="value" use="required" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="FlagArray">
+  <xs:element name="TimeToExecute">
     <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:NCName"/>
       <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
@@ -20724,6 +20743,11 @@
     <xs:complexType>
       <xs:attribute name="id" type="xs:NCName"/>
       <xs:attribute name="value"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Priority">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="Image">
@@ -20751,11 +20775,6 @@
   <xs:element name="DurationPerFrame">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="Priority">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="Skin">
@@ -20810,14 +20829,14 @@
       <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="CheckMeshCollision">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
   <xs:element name="HoldTime">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:decimal"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CheckMeshCollision">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="ResultNoUnit">
@@ -20910,6 +20929,15 @@
       <xs:attribute name="value"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="Text">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" ref="Field"/>
+      </xs:sequence>
+      <xs:attribute name="Text"/>
+      <xs:attribute name="value"/>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="Voice">
     <xs:complexType>
       <xs:attribute name="value" use="required"/>
@@ -20918,15 +20946,6 @@
   <xs:element name="Icon">
     <xs:complexType>
       <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="Text">
-    <xs:complexType>
-      <xs:sequence>
-        <xs:element minOccurs="0" ref="Field"/>
-      </xs:sequence>
-      <xs:attribute name="Text"/>
-      <xs:attribute name="value"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="License">
@@ -20967,14 +20986,56 @@
       <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="CollationId">
+  <xs:element name="MultiplicativeModifierArray">
+    <xs:complexType>
+      <xs:sequence minOccurs="0">
+        <xs:element ref="Validator"/>
+        <xs:element ref="Accumulator"/>
+        <xs:element ref="Modifier"/>
+        <xs:element ref="Crit"/>
+      </xs:sequence>
+      <xs:attribute name="Accumulator" type="xs:NCName"/>
+      <xs:attribute name="Crit" type="xs:integer"/>
+      <xs:attribute name="Modifier"/>
+      <xs:attribute name="Validator"/>
+      <xs:attribute name="index" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Accumulator">
     <xs:complexType>
       <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Modifier">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:decimal"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Crit">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="Visibility">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="MaxCount">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="MinCountError">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CritValidatorArray">
+    <xs:complexType>
+      <xs:attribute name="index" type="xs:integer"/>
+      <xs:attribute name="removed" type="xs:integer"/>
+      <xs:attribute name="value" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="Kind">
@@ -20983,9 +21044,24 @@
       <xs:attribute name="value" use="required" type="xs:NMTOKEN"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="FloaterCreation">
+  <xs:element name="SourceButtonFace">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ResponseFlags">
+    <xs:complexType>
+      <xs:attribute name="index" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="FlatModifierArray">
+    <xs:complexType>
+      <xs:attribute name="Accumulator" type="xs:NCName"/>
+      <xs:attribute name="Crit" type="xs:integer"/>
+      <xs:attribute name="Modifier"/>
+      <xs:attribute name="Validator" type="xs:NCName"/>
+      <xs:attribute name="index" use="required" type="xs:NMTOKEN"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="ImpactLocation">
@@ -21025,25 +21101,14 @@
       <xs:attribute name="value" use="required" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="CasterHistory">
+  <xs:element name="FloaterCreation">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="CritValidatorArray">
+  <xs:element name="CasterHistory">
     <xs:complexType>
-      <xs:attribute name="index" type="xs:integer"/>
-      <xs:attribute name="removed" type="xs:integer"/>
-      <xs:attribute name="value" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="FlatModifierArray">
-    <xs:complexType>
-      <xs:attribute name="Accumulator" type="xs:NCName"/>
-      <xs:attribute name="Crit" type="xs:integer"/>
-      <xs:attribute name="Modifier"/>
-      <xs:attribute name="Validator" type="xs:NCName"/>
-      <xs:attribute name="index" use="required" type="xs:NMTOKEN"/>
+      <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="AmountScoreArray">
@@ -21054,44 +21119,9 @@
       <xs:attribute name="removed" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="MultiplicativeModifierArray">
-    <xs:complexType>
-      <xs:sequence minOccurs="0">
-        <xs:element ref="Validator"/>
-        <xs:element ref="Accumulator"/>
-        <xs:element ref="Modifier"/>
-        <xs:element ref="Crit"/>
-      </xs:sequence>
-      <xs:attribute name="Accumulator" type="xs:NCName"/>
-      <xs:attribute name="Crit" type="xs:integer"/>
-      <xs:attribute name="Modifier"/>
-      <xs:attribute name="Validator"/>
-      <xs:attribute name="index" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="Accumulator">
+  <xs:element name="CollationId">
     <xs:complexType>
       <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="Modifier">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:decimal"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="Crit">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="Maximum">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:decimal"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="SourceButtonFace">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="Minimum">
@@ -21099,20 +21129,9 @@
       <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="ResponseFlags">
+  <xs:element name="Maximum">
     <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:NCName"/>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="MaxCount">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="MinCountError">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="RevealerParams">
@@ -21125,9 +21144,40 @@
       <xs:attribute name="ShapeExpansion" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="HostedAttaches">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="AttachQuery"/>
+        <xs:element minOccurs="0" ref="Host"/>
+        <xs:element minOccurs="0" ref="HostSiteOps"/>
+      </xs:sequence>
+      <xs:attribute name="Name" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="FilterPlayers">
+    <xs:complexType>
+      <xs:attribute name="index" use="required" type="xs:integer"/>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ProximityPosition">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="RandomScaleRange">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="WalkAnimMoveSpeed">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:decimal"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ImpactSound">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="InfoText">
@@ -21135,9 +21185,48 @@
       <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="CreepHeightClass">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CreepRateGrow">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CreepRateShrink">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="PortraitModel">
     <xs:complexType>
       <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="VisibleOpacity">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:decimal"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="VisibleOpacityBlendDuration">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:decimal"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="EventDataSound">
+    <xs:complexType>
+      <xs:attribute name="Actor"/>
+      <xs:attribute name="Name" type="xs:NCName"/>
+      <xs:attribute name="Sound" type="xs:NCName"/>
+      <xs:attribute name="index" type="xs:integer"/>
+      <xs:attribute name="removed" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="EditorModel">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="PortraitActor">
@@ -21145,7 +21234,7 @@
       <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="ImpactSound">
+  <xs:element name="ColorArray">
     <xs:complexType>
       <xs:attribute name="value" use="required"/>
     </xs:complexType>
@@ -21172,59 +21261,9 @@
       <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="ColorArray">
+  <xs:element name="Group">
     <xs:complexType>
-      <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="VisibleOpacity">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:decimal"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="VisibleOpacityBlendDuration">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:decimal"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="CreepHeightClass">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="CreepRateGrow">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="CreepRateShrink">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="HostedAttaches">
-    <xs:complexType>
-      <xs:sequence>
-        <xs:element ref="AttachQuery"/>
-        <xs:element minOccurs="0" ref="Host"/>
-        <xs:element minOccurs="0" ref="HostSiteOps"/>
-      </xs:sequence>
-      <xs:attribute name="Name" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="ProximityPosition">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="EditorModel">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="TeamColorStyle">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required" type="xs:NMTOKEN"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="PhysicsMatchKeysOrdered">
@@ -21243,19 +21282,9 @@
       <xs:attribute name="value"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="EventDataSound">
+  <xs:element name="TeamColorStyle">
     <xs:complexType>
-      <xs:attribute name="Actor"/>
-      <xs:attribute name="Name" type="xs:NCName"/>
-      <xs:attribute name="Sound" type="xs:NCName"/>
-      <xs:attribute name="index" type="xs:integer"/>
-      <xs:attribute name="removed" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="FilterPlayers">
-    <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:integer"/>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
+      <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="VitalColors">
@@ -21264,16 +21293,6 @@
         <xs:element maxOccurs="unbounded" ref="ColorArray"/>
       </xs:sequence>
       <xs:attribute name="index" use="required" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="Group">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:NMTOKEN"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="RandomScaleRange">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="TargetCursorInfo">
@@ -21394,35 +21413,9 @@
       <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="Magnitude">
+  <xs:element name="Receiver">
     <xs:complexType>
-      <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="ForceFlags">
-    <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:NCName"/>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="Radius">
-    <xs:complexType>
-      <xs:sequence>
-        <xs:element minOccurs="0" ref="AccumulatorArray"/>
-      </xs:sequence>
-      <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="HostEndSiteOps">
-    <xs:complexType>
-      <xs:attribute name="HoldPosition" type="xs:integer"/>
-      <xs:attribute name="HoldRotation" type="xs:integer"/>
-      <xs:attribute name="Ops" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="Duration">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
+      <xs:attribute name="Subject" use="required" type="xs:NMTOKEN"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="Field">
@@ -21442,37 +21435,48 @@
       <xs:attribute name="Subject" use="required" type="xs:NMTOKEN"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="Receiver">
+  <xs:element name="HostEndSiteOps">
     <xs:complexType>
-      <xs:attribute name="Subject" use="required" type="xs:NMTOKEN"/>
+      <xs:attribute name="HoldPosition" type="xs:integer"/>
+      <xs:attribute name="HoldRotation" type="xs:integer"/>
+      <xs:attribute name="Ops" use="required"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="RoomHF">
+  <xs:element name="Duration">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ForceFlags">
+    <xs:complexType>
+      <xs:attribute name="index" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Radius">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" ref="AccumulatorArray"/>
+      </xs:sequence>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Magnitude">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="DecayTime">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:decimal"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="DecayHFRatio">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="ReflectionsDelay">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:decimal"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="Diffusion">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:decimal"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="Density">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:decimal"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="HFReference">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:decimal"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="LFReference">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:decimal"/>
     </xs:complexType>
@@ -21487,12 +21491,27 @@
       <xs:attribute name="value" use="required" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="DecayHFRatio">
+  <xs:element name="RoomHF">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="DecayTime">
+  <xs:element name="Diffusion">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:decimal"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="HFReference">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:decimal"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="LFReference">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:decimal"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Density">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:decimal"/>
     </xs:complexType>
@@ -21507,6 +21526,11 @@
       <xs:attribute name="value" use="required" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="AcquireLeashResetRadius">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="AttributeId">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:NMTOKEN"/>
@@ -21518,11 +21542,6 @@
     </xs:complexType>
   </xs:element>
   <xs:element name="Enabled">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="AcquireLeashResetRadius">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
@@ -21633,14 +21652,14 @@
       <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="AddToProximitySystem">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
   <xs:element name="Sharing">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="AddToProximitySystem">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="ReleaseDate">
@@ -21670,19 +21689,22 @@
       <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="RequiredRewardArray">
+  <xs:element name="UniverseIcon">
     <xs:complexType>
-      <xs:attribute name="index" type="xs:integer"/>
-      <xs:attribute name="removed" type="xs:integer"/>
-      <xs:attribute name="value"/>
+      <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="VariationArray">
+  <xs:element name="ProductId">
     <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="VariationIcon">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CollectionIcon">
     <xs:complexType>
       <xs:attribute name="value" use="required"/>
     </xs:complexType>
@@ -21700,64 +21722,7 @@
       <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="HeroSelectCutsceneFile">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="ScoreScreenCutsceneFile">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="MiniPortraitCutsceneFile">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="PreviewCutsceneFile">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="UniverseIcon">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="ProductId">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
   <xs:element name="Gender">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="DisplayModel">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="AdditionalSearchText">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="VoiceLineArray">
-    <xs:complexType>
-      <xs:attribute name="index" type="xs:integer"/>
-      <xs:attribute name="removed" type="xs:integer"/>
-      <xs:attribute name="value" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="DefaultMount">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="Universe">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
@@ -21810,30 +21775,63 @@
       <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="Universe">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="VoiceLineArray">
+    <xs:complexType>
+      <xs:attribute name="index" type="xs:integer"/>
+      <xs:attribute name="removed" type="xs:integer"/>
+      <xs:attribute name="value" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="DefaultMount">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="DisplayModel">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="VariationArray">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="Rarity">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="CollectionIcon">
+  <xs:element name="AdditionalSearchText">
     <xs:complexType>
       <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="SortName">
+  <xs:element name="RequiredRewardArray">
     <xs:complexType>
-      <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="Unit">
-    <xs:complexType>
-      <xs:sequence>
-        <xs:element minOccurs="0" ref="Field"/>
-      </xs:sequence>
-      <xs:attribute name="Unit" type="xs:NCName"/>
-      <xs:attribute name="Variations"/>
-      <xs:attribute name="id" type="xs:NCName"/>
+      <xs:attribute name="index" type="xs:integer"/>
+      <xs:attribute name="removed" type="xs:integer"/>
       <xs:attribute name="value"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ScoreScreenCutsceneFile">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="MiniPortraitCutsceneFile">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="PreviewCutsceneFile">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="TileCutsceneFile">
@@ -21871,6 +21869,27 @@
       <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="Unit">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" ref="Field"/>
+      </xs:sequence>
+      <xs:attribute name="Unit" type="xs:NCName"/>
+      <xs:attribute name="Variations"/>
+      <xs:attribute name="id" type="xs:NCName"/>
+      <xs:attribute name="value"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="HeroSelectCutsceneFile">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="SortName">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="VODefinition">
     <xs:complexType>
       <xs:attribute name="value" use="required"/>
@@ -21878,7 +21897,7 @@
   </xs:element>
   <xs:element name="Rate">
     <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:decimal"/>
+      <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="State">
@@ -21989,9 +22008,9 @@
       <xs:attribute name="Ops" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="HeroArray">
+  <xs:element name="GameContentArray">
     <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="TileTexture">
@@ -22012,9 +22031,9 @@
       <xs:attribute name="value" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="GameContentArray">
+  <xs:element name="HeroArray">
     <xs:complexType>
-      <xs:attribute name="value" use="required"/>
+      <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="PreviewTexture">
@@ -22024,6 +22043,12 @@
   </xs:element>
   <xs:element name="FacialBlend">
     <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="RegionFlags">
+    <xs:complexType>
+      <xs:attribute name="index" use="required" type="xs:NCName"/>
       <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
@@ -22038,12 +22063,6 @@
       <xs:attribute name="X" type="xs:integer"/>
       <xs:attribute name="Y" type="xs:integer"/>
       <xs:attribute name="Z" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="RegionFlags">
-    <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:NCName"/>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="Fidget">
@@ -22296,12 +22315,17 @@
       <xs:attribute name="value" use="required" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="Delay">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="Select">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="Delay">
+  <xs:element name="Face">
     <xs:complexType>
       <xs:attribute name="value" use="required"/>
     </xs:complexType>
@@ -22310,11 +22334,6 @@
     <xs:complexType>
       <xs:attribute name="index" use="required" type="xs:NCName"/>
       <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="Face">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="BehaviorFlags">
@@ -22392,14 +22411,14 @@
       <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="MinThreatToSend">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
   <xs:element name="Validators">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="MinThreatToSend">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="Driver">
@@ -22560,17 +22579,17 @@
       <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="SortIndex">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
   <xs:element name="Event">
     <xs:complexType>
       <xs:attribute name="Effect" type="xs:NCName"/>
       <xs:attribute name="EventId" type="xs:NCName"/>
       <xs:attribute name="ModifyParentBehaviorFace"/>
       <xs:attribute name="ValidRange"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="SortIndex">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="HostInitialSiteOps">
@@ -22581,26 +22600,6 @@
   <xs:element name="BenefitScoreFirstAssigned">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="PlayDelay">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="MixerPriority">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="LoopCount">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="LocalAllyVolumeAdjustment">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="File">
@@ -22618,13 +22617,12 @@
       <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="SpeakerMix">
+  <xs:element name="MixerPriorityNonLocal">
     <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:NCName"/>
-      <xs:attribute name="value" use="required" type="xs:decimal"/>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="Volume">
+  <xs:element name="LocalAllyVolumeAdjustment">
     <xs:complexType>
       <xs:attribute name="value" use="required"/>
     </xs:complexType>
@@ -22634,12 +22632,23 @@
       <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="DupeWait">
+  <xs:element name="PlayDelay">
     <xs:complexType>
       <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="Subtitle">
+  <xs:element name="LoopCount">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="SpeakerMix">
+    <xs:complexType>
+      <xs:attribute name="index" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required" type="xs:decimal"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="DupeWait">
     <xs:complexType>
       <xs:attribute name="value" use="required"/>
     </xs:complexType>
@@ -22649,14 +22658,24 @@
       <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="Volume">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="MixerPriority">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="MixerPriorityLocalAlly">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="MixerPriorityNonLocal">
+  <xs:element name="Subtitle">
     <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
+      <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
   <xs:complexType name="Quantity">
@@ -22674,16 +22693,6 @@
       <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="Facing">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:decimal"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="Footprint">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
   <xs:element name="EditorFlags">
     <xs:complexType>
       <xs:attribute name="index" use="required" type="xs:NCName"/>
@@ -22695,7 +22704,17 @@
       <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="Footprint">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="OccludeHeight">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:decimal"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Facing">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:decimal"/>
     </xs:complexType>
@@ -22783,13 +22802,14 @@
           <xs:element ref="SoundIndex"/>
         </xs:sequence>
         <xs:choice minOccurs="0">
-          <xs:sequence>
-            <xs:element ref="FacialAnim"/>
-            <xs:element ref="FacialBlend"/>
-          </xs:sequence>
+          <xs:element ref="Skins"/>
           <xs:sequence>
             <xs:element ref="SoundType"/>
             <xs:element ref="SoundText"/>
+          </xs:sequence>
+          <xs:sequence>
+            <xs:element ref="FacialAnim"/>
+            <xs:element ref="FacialBlend"/>
           </xs:sequence>
         </xs:choice>
         <xs:sequence minOccurs="0">
@@ -22809,10 +22829,7 @@
         <xs:element minOccurs="0" ref="SpeakerCharacter"/>
         <xs:element minOccurs="0" ref="SpeakerVariation"/>
         <xs:element minOccurs="0" maxOccurs="unbounded" ref="Conditions"/>
-        <xs:choice>
-          <xs:element ref="Skins"/>
-          <xs:element minOccurs="0" maxOccurs="unbounded" ref="Tags"/>
-        </xs:choice>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="Tags"/>
       </xs:sequence>
       <xs:attribute name="Comment"/>
       <xs:attribute name="FacialAnim" type="xs:NCName"/>
@@ -22861,17 +22878,17 @@
       <xs:attribute name="State" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="NotifyRadiusKey">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
   <xs:element name="Angle">
     <xs:complexType>
       <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="NotifyArcKey">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="NotifyRadiusKey">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
@@ -23122,13 +23139,18 @@
       <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="LargeImage">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="AnnouncerPack">
     <xs:complexType>
       <xs:attribute name="id" type="xs:NCName"/>
       <xs:attribute name="value"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="LargeImage">
+  <xs:element name="StackBehavior">
     <xs:complexType>
       <xs:attribute name="value" use="required"/>
     </xs:complexType>
@@ -23141,27 +23163,7 @@
       <xs:attribute name="value" type="xs:NMTOKEN"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="StackBehavior">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
   <xs:element name="Tip">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="DamagePoint">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:decimal"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="Backswing">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:decimal"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="DisplayEffect">
     <xs:complexType>
       <xs:attribute name="value" use="required"/>
     </xs:complexType>
@@ -23179,6 +23181,21 @@
   <xs:element name="MinimumRange">
     <xs:complexType>
       <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Backswing">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:decimal"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="DisplayEffect">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="DamagePoint">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="Options">
@@ -23254,11 +23271,6 @@
       <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="Lighting">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
   <xs:element name="Anim">
     <xs:complexType>
       <xs:sequence>
@@ -23273,6 +23285,11 @@
   <xs:element name="SelectionRadius">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:decimal"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Lighting">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="SelectionOffset">
@@ -23373,7 +23390,12 @@
       <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="ImpactEffect">
+  <xs:element name="AmmoUnit">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="SearchEffect">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
@@ -23386,22 +23408,7 @@
       <xs:attribute name="value"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="FinishEffect">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="ImpactRange">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:decimal"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="AmmoUnit">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="SearchEffect">
+  <xs:element name="ImpactEffect">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
@@ -23416,12 +23423,22 @@
       <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="DeathType">
+  <xs:element name="FinishEffect">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="ImpactRange">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:decimal"/>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="PeriodicEffect">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="DeathType">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
@@ -23431,15 +23448,15 @@
       <xs:attribute name="Value" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="CutsceneFile">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="Mount">
     <xs:complexType>
       <xs:attribute name="id" type="xs:NCName"/>
       <xs:attribute name="value"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="CutsceneFile">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="Relationship">
@@ -23483,19 +23500,19 @@
       <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="ImpactUnit">
+    <xs:complexType>
+      <xs:attribute name="Effect" type="xs:NCName"/>
+      <xs:attribute name="History" type="xs:NCName"/>
+      <xs:attribute name="Value" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="PeriodCount">
     <xs:complexType>
       <xs:sequence>
         <xs:element minOccurs="0" ref="AccumulatorArray"/>
       </xs:sequence>
       <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="ImpactUnit">
-    <xs:complexType>
-      <xs:attribute name="Effect" type="xs:NCName"/>
-      <xs:attribute name="History" type="xs:NCName"/>
-      <xs:attribute name="Value" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="LaunchUnit">
@@ -23724,8 +23741,12 @@
     <xs:complexType>
       <xs:sequence>
         <xs:element minOccurs="0" ref="HealDealtMultiplier"/>
-        <xs:element minOccurs="0" ref="WeaponScanValidationEnableArray"/>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="DamageTakenFraction"/>
         <xs:element minOccurs="0" ref="AdditiveMoveSpeedFactor"/>
+        <xs:choice>
+          <xs:element ref="HealTakenMultiplier"/>
+          <xs:element minOccurs="0" maxOccurs="unbounded" ref="DamageDealtAttributeMultiplier"/>
+        </xs:choice>
         <xs:choice minOccurs="0" maxOccurs="unbounded">
           <xs:element ref="AbilClassDisableArray"/>
           <xs:element ref="AbilClassEnableArray"/>
@@ -23756,40 +23777,32 @@
           <xs:element ref="VitalMaxArray"/>
           <xs:element ref="WeaponRange"/>
         </xs:choice>
+        <xs:element minOccurs="0" ref="WeaponScanBonus"/>
+        <xs:element minOccurs="0" ref="TimeScale"/>
+        <xs:element minOccurs="0" ref="DeathResponse"/>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="VitalMaxAdditiveMultiplierArray"/>
         <xs:element minOccurs="0" ref="BehaviorClassDisableArray"/>
         <xs:element minOccurs="0" ref="UnifiedHealingTakenFraction"/>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="BehaviorCategoriesEnable"/>
         <xs:element minOccurs="0" maxOccurs="unbounded" ref="BehaviorLinkEnableArray"/>
-        <xs:choice>
-          <xs:element ref="WeaponScanBonus"/>
-          <xs:element minOccurs="0" maxOccurs="unbounded" ref="BehaviorCategoriesEnable"/>
-        </xs:choice>
-        <xs:element minOccurs="0" maxOccurs="unbounded" ref="VitalMaxAdditiveMultiplierArray"/>
-        <xs:element minOccurs="0" ref="TimeScale"/>
-        <xs:choice>
-          <xs:element ref="DeathResponse"/>
-          <xs:element minOccurs="0" maxOccurs="unbounded" ref="DamageTakenFraction"/>
-        </xs:choice>
+        <xs:element minOccurs="0" ref="WeaponScanValidationEnableArray"/>
         <xs:element minOccurs="0" maxOccurs="unbounded" ref="VitalMaxFractionArray"/>
         <xs:element minOccurs="0" maxOccurs="unbounded" ref="VitalRegenArray"/>
         <xs:element minOccurs="0" maxOccurs="unbounded" ref="VitalRegenMultiplier"/>
-        <xs:element minOccurs="0" maxOccurs="unbounded" ref="RateMultiplierArray"/>
         <xs:element minOccurs="0" ref="VitalDamageLeechArray"/>
-        <xs:choice>
-          <xs:element ref="VitalDamageLeechScoreArray"/>
-          <xs:element minOccurs="0" maxOccurs="unbounded" ref="BehaviorCategoriesDisable"/>
-        </xs:choice>
+        <xs:element minOccurs="0" ref="VitalDamageLeechScoreArray"/>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="RateMultiplierArray"/>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="BehaviorCategoriesDisable"/>
         <xs:element minOccurs="0" maxOccurs="unbounded" ref="BehaviorLinkDisableArray"/>
+        <xs:element minOccurs="0" ref="PlaneDelta"/>
         <xs:element minOccurs="0" maxOccurs="unbounded" ref="WeaponArray"/>
         <xs:choice minOccurs="0" maxOccurs="unbounded">
           <xs:element ref="WeaponDisableArray"/>
           <xs:element ref="WeaponEnableArray"/>
         </xs:choice>
-        <xs:element minOccurs="0" maxOccurs="unbounded" ref="TurretDisableArray"/>
-        <xs:element minOccurs="0" ref="PlaneDelta"/>
         <xs:choice>
-          <xs:element ref="HealTakenMultiplier"/>
-          <xs:element minOccurs="0" maxOccurs="unbounded" ref="DamageDealtAttributeMultiplier"/>
           <xs:element minOccurs="0" maxOccurs="unbounded" ref="CollideDisableFlags"/>
+          <xs:element minOccurs="0" maxOccurs="unbounded" ref="TurretDisableArray"/>
         </xs:choice>
       </xs:sequence>
       <xs:attribute name="AccelerationBonus" type="xs:integer"/>
@@ -23813,13 +23826,26 @@
       <xs:attribute name="value" use="required" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="WeaponScanValidationEnableArray">
+  <xs:element name="DamageTakenFraction">
     <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:NCName"/>
+      <xs:attribute name="index" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="AdditiveMoveSpeedFactor">
     <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:decimal"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="HealTakenMultiplier">
+    <xs:complexType>
+      <xs:attribute name="index" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="DamageDealtAttributeMultiplier">
+    <xs:complexType>
+      <xs:attribute name="index" use="required" type="xs:NCName"/>
       <xs:attribute name="value" use="required" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
@@ -23922,7 +23948,7 @@
   </xs:element>
   <xs:element name="SightBonus">
     <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:decimal"/>
+      <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="SightMaximum">
@@ -23968,39 +23994,8 @@
       <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="BehaviorClassDisableArray">
-    <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:NCName"/>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="UnifiedHealingTakenFraction">
-    <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:NCName"/>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="BehaviorLinkEnableArray">
-    <xs:complexType>
-      <xs:attribute name="index" type="xs:integer"/>
-      <xs:attribute name="removed" type="xs:integer"/>
-      <xs:attribute name="value" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
   <xs:element name="WeaponScanBonus">
     <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:decimal"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="BehaviorCategoriesEnable">
-    <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:NCName"/>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="VitalMaxAdditiveMultiplierArray">
-    <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:NCName"/>
       <xs:attribute name="value" use="required" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
@@ -24018,10 +24013,40 @@
       <xs:attribute name="Effect" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="DamageTakenFraction">
+  <xs:element name="VitalMaxAdditiveMultiplierArray">
     <xs:complexType>
       <xs:attribute name="index" use="required" type="xs:NCName"/>
       <xs:attribute name="value" use="required" type="xs:decimal"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="BehaviorClassDisableArray">
+    <xs:complexType>
+      <xs:attribute name="index" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="UnifiedHealingTakenFraction">
+    <xs:complexType>
+      <xs:attribute name="index" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="BehaviorCategoriesEnable">
+    <xs:complexType>
+      <xs:attribute name="index" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="BehaviorLinkEnableArray">
+    <xs:complexType>
+      <xs:attribute name="index" type="xs:integer"/>
+      <xs:attribute name="removed" type="xs:integer"/>
+      <xs:attribute name="value" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="WeaponScanValidationEnableArray">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="VitalMaxFractionArray">
@@ -24051,12 +24076,6 @@
       <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="RateMultiplierArray">
-    <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:NCName"/>
-      <xs:attribute name="value" use="required" type="xs:decimal"/>
-    </xs:complexType>
-  </xs:element>
   <xs:element name="VitalDamageLeechArray">
     <xs:complexType>
       <xs:sequence>
@@ -24077,6 +24096,12 @@
       <xs:attribute name="Value" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="RateMultiplierArray">
+    <xs:complexType>
+      <xs:attribute name="index" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required" type="xs:decimal"/>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="BehaviorCategoriesDisable">
     <xs:complexType>
       <xs:attribute name="index" use="required" type="xs:NCName"/>
@@ -24090,6 +24115,12 @@
       <xs:attribute name="value" type="xs:NMTOKEN"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="PlaneDelta">
+    <xs:complexType>
+      <xs:attribute name="index" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="WeaponDisableArray">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:NCName"/>
@@ -24100,33 +24131,15 @@
       <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="TurretDisableArray">
-    <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="PlaneDelta">
-    <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:NCName"/>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="HealTakenMultiplier">
-    <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:NCName"/>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="DamageDealtAttributeMultiplier">
-    <xs:complexType>
-      <xs:attribute name="index" use="required" type="xs:NCName"/>
-      <xs:attribute name="value" use="required" type="xs:decimal"/>
-    </xs:complexType>
-  </xs:element>
   <xs:element name="CollideDisableFlags">
     <xs:complexType>
       <xs:attribute name="index" use="required" type="xs:NCName"/>
       <xs:attribute name="value" use="required" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="TurretDisableArray">
+    <xs:complexType>
+      <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="OverlapPrevious">
@@ -24163,25 +24176,25 @@
       <xs:attribute name="DelayTime" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="InitialEffect">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ExpireEffect">
+    <xs:complexType>
+      <xs:attribute name="value" use="required"/>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="RevealFlags">
     <xs:complexType>
       <xs:attribute name="index" use="required" type="xs:NCName"/>
       <xs:attribute name="value" use="required" type="xs:integer"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="InitialEffect">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
-    </xs:complexType>
-  </xs:element>
   <xs:element name="CancelEffect">
     <xs:complexType>
       <xs:attribute name="value" use="required" type="xs:NCName"/>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="ExpireEffect">
-    <xs:complexType>
-      <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="RequireEffectArray">
@@ -24213,9 +24226,9 @@
       <xs:attribute name="value" use="required" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="ProjectionAngle">
+  <xs:element name="Validator">
     <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:integer"/>
+      <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="ProjectionTargetEffect">
@@ -24223,9 +24236,9 @@
       <xs:attribute name="value" use="required" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
-  <xs:element name="Validator">
+  <xs:element name="ProjectionAngle">
     <xs:complexType>
-      <xs:attribute name="value" use="required" type="xs:NCName"/>
+      <xs:attribute name="value" use="required"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="CooldownOperation">
