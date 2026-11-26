@@ -212,3 +212,5 @@
 - 2.57.0.98348: [`Commit`](https://github.com/jamiephan/HeroesOfTheStorm_Gamedata/commit/92b468d98fd8e0530748d4b0820229d246c28bbd) | [`Tag`](https://github.com/jamiephan/HeroesOfTheStorm_Gamedata/releases/tag/v2.57.0.98348) | [`XSD`](./xsd/2.57.0.98348.xsd)
 
 - 2.57.1.98746: [`Commit`](https://github.com/jamiephan/HeroesOfTheStorm_Gamedata/commit/394355a51966bcac394f8b377b1de3b6266f4b31) | [`Tag`](https://github.com/jamiephan/HeroesOfTheStorm_Gamedata/releases/tag/v2.57.1.98746) | [`XSD`](./xsd/2.57.1.98746.xsd)
+
+- 2.57.1.98785: [`Commit`](https://github.com/jamiephan/HeroesOfTheStorm_Gamedata/commit/50de5fde8b3968d5648eb23e47d79ab6ea5eee50) | [`Tag`](https://github.com/jamiephan/HeroesOfTheStorm_Gamedata/releases/tag/v2.57.1.98785) | [`XSD`](./xsd/2.57.1.98785.xsd)
